@@ -2,7 +2,7 @@
 
 ## 기기 간 연결
 
-- [ ] GitHub Desktop에서 저장소 소유 계정과 공개 범위를 확인하고 `mangdu-folio`를 비공개로 게시한다.
+- [x] 공개 저장소에 GitHub Pages를 연결했다. https://woogiewoo.github.io/mangdu-folio/
 - [ ] 두 번째 컴퓨터에서 저장소를 복제한 뒤 최신 커밋이 같은지 확인하고 Codex로 복제한 폴더를 연다.
 - [ ] 새 컴퓨터에서 첫 화면, 작품 상세, 프로필을 열어 본다. 필요하면 [화면별 확인 목록](DESIGN.md)을 따른다.
 
