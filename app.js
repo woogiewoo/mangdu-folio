@@ -1,12 +1,6 @@
 const $ = (s,el=document)=>el.querySelector(s)
 const $$ = (s,el=document)=>[...el.querySelectorAll(s)]
 const home=$('#home'), archive=$('#archive'), sheet=$('#sheet'), light=$('#light')
-const systemMotion=matchMedia('(prefers-reduced-motion:reduce)')
-let motionOn=location.search.includes('motion=on')
-try{motionOn ||= localStorage.getItem('mandu-motion')==='on'}catch{}
-const reduce={get matches(){return systemMotion.matches&&!motionOn}}
-function syncMotion(){document.body.classList.toggle('still',reduce.matches)}
-syncMotion()
 const phone=matchMedia('(max-width:720px)')
 const glyphs={
  down:'<path d="M12 3v18m-7-7 7 7 7-7"/>',reset:'<path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6"/>',
@@ -74,10 +68,11 @@ function swipe(el,move){
 }
 let filter='',pool=[],project,slide=0,previousPage='',origin
 const filters=$('#filters')
-filters.innerHTML='<a href="#grid">All</a>'+groups.map(g=>'<a style="--pastel:'+g.color+'" href="#grid/'+g.key+'">'+icon(g.icon)+g.name+'</a>').join('')
+const archiveGroups=[groups[2],...groups.filter(g=>g.id!==2)]
+filters.innerHTML='<a href="#grid">All</a>'+archiveGroups.map(g=>'<a style="--pastel:'+g.color+'" href="#grid/'+g.key+'">'+icon(g.icon)+g.name+'</a>').join('')
 function showGrid(key){
  const g=groups.find(x=>x.key===key)
- pool=works.filter(w=>!g||w.cat===g.id)
+ pool=(g?[g]:archiveGroups).flatMap(group=>works.filter(w=>w.cat===group.id))
  filter=g?g.key:''
  $('#collection').textContent=g?g.name:'All Works'
  $('#total').textContent=String(pool.length).padStart(2,'0')
@@ -89,7 +84,7 @@ function showGrid(key){
  }).join('')
 
 }
-$('#top').onclick=()=>window.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
+$('#top').onclick=()=>window.scrollTo({top:0,behavior:'smooth'})
 window.addEventListener('hashchange',()=>route())
 const closeButton='<button class="circle close" aria-label="닫기">'+icon('close')+'</button>'
 function hideSheet(){
@@ -249,9 +244,9 @@ function renderSlide(n){
  const i=(n+project.items.length)%project.items.length
  const wasWeb=reel.hidden
  if(wasWeb)showWeb(false)
- if(phone.matches&&sheet.scrollTop>0)sheet.scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'})
- reel.scrollTo({top:reel.children[i].offsetTop,behavior:reduce.matches||wasWeb?'instant':'smooth'})
- if(wasWeb||reduce.matches)updateSlide(i)
+ if(phone.matches&&sheet.scrollTop>0)sheet.scrollTo({top:0,behavior:'smooth'})
+ reel.scrollTo({top:reel.children[i].offsetTop,behavior:wasWeb?'instant':'smooth'})
+ if(wasWeb)updateSlide(i)
 }
 window.addEventListener('message',e=>{
  if(e.data==='exit-preview'&&e.source&&e.source===$('.webWindow iframe')?.contentWindow)dismiss()

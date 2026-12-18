@@ -185,11 +185,7 @@ dialog[open]{animation:pop .38s var(--curve)}
  #levels button{height:22px}
  .eyebrow{display:none}
 }
-@media(prefers-reduced-motion:reduce){
- body.still *,body.still *:before,body.still *:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
-}
-
-#replay.enable{background:var(--ink);color:white;border-radius:24px;padding:0 14px}#glNote{max-width:55%;text-align:right}
+#glNote{max-width:55%;text-align:right}
 
 /* Handwritten invitations use the same pen style as the lid. */
 #start{font:700 clamp(24px,min(2.15vw,3.6svh),37px)/1 Caveat;letter-spacing:-.02em;gap:.29em;padding:.45em .97em .51em .74em;white-space:nowrap}

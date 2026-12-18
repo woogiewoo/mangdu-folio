@@ -1,7 +1,7 @@
 // Each interval includes a stationary reading zone after its transition.
 history.scrollRestoration='manual'
-const levels=['처음','About','Branding','Graphic','Web','Motion','Content','Contact']
-const categories=[0,4,1,2,3]
+const categories=[2,0,4,1,3]
+const levels=['처음','About',...categories.map(id=>groups[id].name),'Contact']
 const plates=$('#plates'),dots=$('#levels'),stage=$('#stage'),canvas=$('#kitchen')
 const clamp=v=>Math.min(1,Math.max(0,v))
 const ease=v=>(v=clamp(v),v*v*(3-2*v))
@@ -54,14 +54,14 @@ function endIntro(){
 function startIntro(){
  if(!inScene)return
  window.scrollTo(0,0);progress=smoothed=0;autoScroll=null
- if(reduce.matches||!draw){endIntro();return}
+ if(!draw){endIntro();canvas.animate([{transform:'scale(1.16)',opacity:.2},{transform:'scale(.98)',opacity:1,offset:.8},{transform:'scale(1)',opacity:1}],{duration:1550,easing:'ease-out'});return}
  intro={last:0,elapsed:0,lit:false};document.body.classList.add('opening');dirty=true
 }
 function go(n,instant=false){
  endIntro()
  n=Math.max(0,Math.min(7,n))
  const target=n===0?0:n===7?7:n-.08
- if(instant||reduce.matches||!draw){smoothed=target;window.scrollTo(0,Math.round(target*step));dirty=true;autoScroll=null;return}
+ if(instant||!draw){smoothed=target;window.scrollTo(0,Math.round(target*step));dirty=true;autoScroll=null;return}
  autoScroll={start:performance.now(),from:scrollY/step,to:target,duration:Math.min(1480,540+Math.abs(target-progress)*205)}
  tick(550)
 }
@@ -74,17 +74,9 @@ addEventListener('scroll',()=>{
  dirty=true
 },{passive:true})
 addEventListener('resize',()=>{if(inScene)resize()})
-systemMotion.addEventListener('change',()=>{syncMotion();endIntro();setLevel(current);dirty=true})
 $('#skip').onclick=endIntro
 $('#start').onclick=$('#openLid').onclick=()=>go(1)
-$('#replay').onclick=()=>{
- if(reduce.matches){
-  motionOn=true
-  try{localStorage.setItem('mandu-motion','on')}catch{}
-  syncMotion();setLevel(0)
- }
- startIntro()
-}
+$('#replay').onclick=startIntro
 $('#again').onclick=()=>go(0)
 $('#prev').onclick=()=>go(current-1)
 $('#next').onclick=()=>go(current+1)
@@ -97,8 +89,6 @@ function setLevel(i){
  $('#position').textContent=levels[i]+'  ·  '+padNum(i)+' / 06'
  $('#pager').hidden=i===0||i===7
  $('#replay').hidden=i!==0||!draw
- $('#replay').lastChild.textContent=reduce.matches?'애니메이션 켜고 시작':'인트로 다시 보기'
- $('#replay').classList.toggle('enable',reduce.matches)
  $('#glNote').hidden=!!draw||i!==0
  $('#openLid').hidden=i!==0
  if(i>0)tick(395+40*i)
@@ -135,7 +125,7 @@ function steamSound(){
 }
 meet.onclick=()=>{
  if(showProfile||sheet.open)return
- if(!draw||reduce.matches){info(true);return}
+ if(!draw){info(true);return}
  burstAt=performance.now()/1000;meet.classList.add('puffing');dirty=true
  steamSound()
  showProfile=setTimeout(()=>{
@@ -156,13 +146,13 @@ function frame(now){
  }
  const raw=Math.max(0,Math.min(7,scrollY/step))
  if(!dirty&&!intro){
-  if(reduce.matches||!draw||now-prevTime<30)return
+  if(!draw||now-prevTime<30)return
  }
  const dt=Math.min(32,Math.max(1,now-prevTime))
  prevTime=now;dirty=false
  progress=raw
  // Smooth discrete wheel steps without taking control of native scrolling.
- if(reduce.matches||!draw)smoothed=Math.round(raw)
+ if(!draw)smoothed=Math.round(raw)
  else if(!autoScroll){
   smoothed=mix(smoothed,raw,1-Math.exp(-dt/54))
   if(Math.abs(smoothed-raw)<.001)smoothed=raw
@@ -171,7 +161,7 @@ function frame(now){
  const p=smoothed
  const w=stage.clientWidth,h=stage.clientHeight,mobile=w/h<.95
  if(!w||!h)return
- const time=reduce.matches?0:now*.001
+ const time=now*.001
  if(intro){
   // Keep the ignition visible even on an initial slow WebGL shader compile.
   if(intro.last)intro.elapsed+=Math.min(.09,(now-intro.last)*.001)
@@ -195,11 +185,11 @@ function frame(now){
  const angle=mix(mix(.293,Math.PI/2-.00001,open),.048,zoom)
  const focusY=mix(mix(3.04,5.14,open),.78,zoom)
  const power=span(sec,.31,.605)*(1-span(p,6.62,6.9))
- const idle=(1-span(p,0,.17))*(1-zoom)*(reduce.matches?0:1)
+ const idle=(1-span(p,0,.17))*(1-zoom)*(1)
  const sceneWidth=mix(width,viewH*w/h,out)
  // The basket and its HTML cards share the same camera movement.
  const turning=Math.max(...move.map(t=>4*t*(1-t)))
- const heat=draw&&!reduce.matches?open*(1-out):0
+ const heat=draw?open*(1-out):0
  const pulse=(Math.max(0,Math.sin(time*3.9))**4+.4*Math.max(0,Math.sin(time*3.9-1.23))**6)
  const dx=heat*diameter*.0027*Math.sin(time*10)*(.32+pulse+turning)
  const dy=-heat*diameter*(.006*pulse+turning*(.014*pulse+.011))
@@ -214,7 +204,7 @@ function frame(now){
  }
  let projection
  if(draw){
-  projection=draw({w,h,width:sceneWidth,cx:sceneX,cy:sceneY,angle:mix(angle,.48,out),focusY:mix(focusY,1.2,out),zoom,power,out,lift,time,idle,move,heat,turning,gaze,hoverAge:time-hoverAt,burst:time-burstAt,animate:!reduce.matches})
+  projection=draw({w,h,width:sceneWidth,cx:sceneX,cy:sceneY,angle:mix(angle,.48,out),focusY:mix(focusY,1.2,out),zoom,power,out,lift,time,idle,move,heat,turning,gaze,hoverAge:time-hoverAt,burst:time-burstAt,animate:true})
  }else{
   canvas.dataset.mode=level===0?'hero':level===7?'end':'tray'
   const hero=level===0||level===7
@@ -247,7 +237,7 @@ function frame(now){
   const showing=i?span(prior,.21,.63):Number(open>.9999)
   // Mask the arriving paper behind the physical rim of the outgoing basket.
   el.style.maskImage=i&&prior>0&&prior<.93?'radial-gradient(circle '+(diameter*.5*(1+.18*prior))+'px at '+(diameter/2-w*.09*prior*prior)+'px '+(diameter/2-h*1.17*prior)+'px,transparent 99.6%,black 100%)':'none'
-  el.classList.toggle('simmer',i>0&&showing>.98&&leaving<.15&&!reduce.matches)
+  el.classList.toggle('simmer',i>0&&showing>.98&&leaving<.15)
   fade(el,showing*(1-span(leaving,.68,.91)))
   if(showing>0&&leaving<1)el.style.transform='translate('+(-w*.09*leaving*leaving)+'px,'+(-1.17*h*leaving+(1-showing)*14)+'px) rotate('+(-12*leaving)+'deg) scale('+(1+.18*leaving)+')'
  })
@@ -297,7 +287,7 @@ function selectWork(e){
    history.pushState({portfolio:true},'',a.hash);route()
   }
   setTimeout(()=>a.classList.remove('squeeze'),260)
- },reduce.matches?0:175)
+ },175)
 }
 $('#tiles').addEventListener('click',selectWork)
 plates.addEventListener('click',selectWork)
