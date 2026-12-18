@@ -1,0 +1,8 @@
+# Preserve the original files byte for byte across machines.
+* -text
+*.mp4 binary
+*.webp binary
+*.jpg binary
+*.woff2 binary
+# Large self-contained demos include inline image data.
+web/*/index.html -diff

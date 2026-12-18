@@ -1,0 +1,54 @@
+// Run with Node.js. No dependencies or network access required.
+const fs = require('node:fs')
+const path = require('node:path')
+const vm = require('node:vm')
+const assert = require('node:assert/strict')
+
+const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
+const missing = new Set()
+function check(file) {
+  const dir = path.join(__dirname, path.dirname(file))
+  const stat = fs.statSync(path.join(__dirname, file), {throwIfNoEntry: false})
+  if (!stat?.isFile() || !stat.size || !fs.readdirSync(dir).includes(path.basename(file))) {
+    missing.add(file)
+  }
+}
+
+const files = ['works.js', 'kitchen.js', 'app.js', 'journey.js']
+for (const file of files) new vm.Script(read(file), { filename: file })
+const {groups, works} = vm.runInNewContext(read('works.js') + '\n;({groups,works})', {}, {timeout: 1000})
+assert.equal(groups.length, 5, '카테고리 수 확인')
+assert.equal(new Set(works.map(w => w.id)).size, works.length, '작품 ID 중복')
+for (const g of groups) {
+  assert.equal(works.filter(w => w.cat === g.id).length, 3, g.name + ' 카드 수 확인')
+}
+const videos = new Set()
+for (const w of works) {
+  assert.ok(groups[w.cat] && w.items.length && w.title, w.id)
+  for (const item of w.items) {
+    assert.ok(item.key && item.caption, w.id + ' 장면 설명 확인')
+    check('media/' + item.key + '.webp')
+    if (item.video) {
+      videos.add(item.key)
+      check('media/' + item.key + '.mp4')
+    }
+  }
+}
+
+const demos = ['farm', 'flic', 'lush', 'oimu']
+for (const id of demos) {
+  assert.ok(works.some(w => w.id === id), '웹 미리보기 작품 확인 ' + id)
+  check('web/' + id + '/index.html')
+}
+for (const file of ['index.html', 'style.css', 'gallery.css', 'stove.webp', 'tray.webp',
+  'final.webp', 'mark.svg', 'dumpling.svg', 'vendor/three.min.js', 'vendor/THREE-LICENSE.txt']) check(file)
+for (const font of ['baloo-2', 'caveat', 'fredoka', 'pretendard']) {
+  check('vendor/' + font + '.woff2')
+  check('vendor/' + font + '-LICENSE.txt')
+}
+if (missing.size) {
+  console.error('누락되었거나 비어 있는 파일 또는 대소문자 오류', [...missing])
+  process.exitCode = 1
+} else {
+  console.log('검사 통과 · 작품 %d개 · 영상 %d개 · 웹 미리보기 %d개', works.length, videos.size, demos.length)
+}

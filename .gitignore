@@ -1,0 +1,31 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Local tools, logs and credentials
+node_modules/
+.cache/
+.playwright/
+test-results/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Archives and working design originals
+*.zip
+*.7z
+*.psd
+*.psb
+*.ai
+*.aep
+*.blend
+*.blend1
+*.fig
