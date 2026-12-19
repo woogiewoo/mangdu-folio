@@ -48,22 +48,23 @@ function resize(){
 }
 // The valve can open without a flame. Each click advances the same gauge
 // that follows the handle back to zero after the failed first attempt.
-const strikes=[1,1.26,1.52,3.19,3.41,3.63]
-const catchAt=strikes.at(-1), pullBack=catchAt+.43, introEnd=pullBack+1.48
+const strikes=[1.44,1.79,2.14,4.72,5.03,5.34]
+const releaseAt=2.67,restAt=3.35,retryAt=restAt+.5
+const catchAt=strikes.at(-1), pullBack=catchAt+.66, introEnd=pullBack+2
 const gauge=$('#ignition'),heatText=$('#heatText'),heatValue=$('#heatValue'),heatFill=$('#heatFill'),heatIcon=$('svg',gauge)
 function ignitionAt(t){
- const back=span(t,1.91,2.36),retry=span(t,2.62,3.15)
- const valve=span(t,.35,.94)-back+retry
+ const back=span(t,releaseAt,restAt),retry=span(t,retryAt,strikes[3]-.09)
+ const valve=span(t,.48,strikes[0]-.09)-back+retry
  const clicks=strikes.filter(at=>t>=at).length
  const age=clicks?t-strikes[clicks-1]:99
  const kick=1-span(age,.015,.17)
  const catchUp=span(t,catchAt,catchAt+.11)
  const burst=catchUp*(1-span(t,catchAt+.11,catchAt+.42))
  const power=catchUp+.34*burst
- const ticks=strikes.map(at=>span(t,at,at+.085))
+ const ticks=strikes.map(at=>span(t,at,at+.13))
  const value=40*valve+9*(ticks[0]+ticks[1]+ticks[2])*(1-back)
   +18*retry+12*ticks[3]+13*ticks[4]+17*catchUp
- const label=t>=catchAt?'All fired up!':t>=1.91&&t<3.19?'One more try...':'Heating up...'
+ const label=t>=catchAt?'All fired up!':t>=releaseAt&&t<strikes[3]?'One more try...':'Heating up...'
  return {valve,power,clicks,age,kick,burst,label,percent:Math.round(value)}
 }
 function strikeSound(){
@@ -218,7 +219,7 @@ function frame(now){
  if(level!==current)setLevel(level)
  const open=span(p,.08,.84),lift=span(p,0,.59),out=span(p,6.35,6.98)
  const move=Array.from({length:6},(_,i)=>span(p,i+1.12,i+1.78))
- const exposure=span(sec,pullBack+.53,introEnd-.08)*(1-span(p,.085,.36))
+ const exposure=span(sec,pullBack+.72,introEnd-.1)*(1-span(p,.085,.36))
  const viewH=mobile?Math.max(h<660?16.8:15.4,6.02*h/w):Math.max(9.68,13.12*h/w)
  const diameter=Math.min(w*(phone.matches?.96:.87),h-(h<615&&!mobile?78:mobile?182:116),h*(mobile?.81:.875))
  const topW=w*3.88/diameter
@@ -255,7 +256,7 @@ function frame(now){
   canvas.style.backgroundSize=size+'px '+size+'px'
   canvas.style.backgroundPosition=((hero?sceneX:.5)*w-size/2)+'px '+((hero?sceneY:mobile?.49:.505)*h-size/2)+'px'
  }
- fade($('#intro'),1-span(sec,pullBack+.05,pullBack+.43))
+ fade($('#intro'),1-span(sec,pullBack+.06,pullBack+.58))
  fade($('#cover'),exposure);fade($('#decor'),exposure*(1-span(p,.01,.135)));fade($('#finish'),span(out,.47,1))
  $('#openLid').inert=exposure<.8
  $('#cover').style.translate=mobile?'none':-(1-exposure)*24+'px 0'
