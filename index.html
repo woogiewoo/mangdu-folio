@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#fff5e3">
 <title>Mangdu Folio — Seonguk Park</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="style.css?v=motion-first">
+<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="style.css?v=ignite">
 <script defer src="vendor/three.min.js"></script><script defer src="works.js"></script>
-<script defer src="kitchen.js"></script><script defer src="app.js?v=motion-first"></script><script defer src="journey.js?v=motion-first"></script>
+<script defer src="kitchen.js?v=ignite"></script><script defer src="app.js?v=motion-first"></script><script defer src="journey.js?v=ignite"></script>
 </head>
 <body class="opening">
 <header>
@@ -31,7 +31,16 @@
     <svg class="shine" viewBox="0 0 55 64"><path d="M17 10Q17 32 2 35Q17 37 17 59Q20 37 34 35Q19 33 17 10M42 0Q42 13 33 15Q42 16 42 30Q44 17 52 15Q43 13 42 0"/></svg>
     <svg class="dash" viewBox="0 0 40 54"><path d="m5 16 9-12M12 29l21-7M13 41l15 5"/></svg>
    </div>
-   <div id="intro"><span>Heating up<span id="dots">...</span></span><button id="skip">건너뛰기 <i data-i="right"></i></button></div>
+   <div id="intro">
+    <div id="ignition" role="progressbar" aria-label="가스레인지 점화" aria-valuenow="0">
+     <div class="heatLabel">
+      <svg viewBox="0 0 24 26" aria-hidden="true"><path fill="currentColor" d="M11 1C12 8 2 10 3 18c.6 4 3.3 6.3 7.3 6.8C6 19 12 17 12 13.5c.8 3.8 6.9 6.3 1.7 11.3C22 24 24 14 19 9c.2 2-.4 3.4-1.6 4C18 7 15 3 11 1Z"/></svg>
+      <span id="heatText">Heating up...</span><span id="heatValue">0%</span>
+     </div>
+     <div class="heatTrack"><div id="heatFill"></div></div>
+    </div>
+    <button id="skip">건너뛰기 <i data-i="right"></i></button>
+   </div>
    <div id="cover">
     <div class="eyebrow">DESIGN PORTFOLIO &nbsp; 2026</div>
     <h1 aria-label="Mangdu Folio">Mangdu<br><span>Folio</span><img src="dumpling.svg" alt=""></h1>

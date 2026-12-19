@@ -139,6 +139,43 @@ function makeKitchen(canvas){
   const inner=mesh(s,fireGeo,cyan,0,.026,1.26);inner.scale.set(.63,.72,.63);inner.rotation.x=.52
  }
  const light=add(stove,new T.PointLight(0x349dff,1,2.4),0,1.15,1.57)
+ // A porcelain igniter at the front edge of the burner. Draw the flash
+ // just in front of the gap so the pan rim doesn't hide the spark tips.
+ const plug=group(stove,.27,1.13,1.34)
+ box(plug,cream,.064,.15,.063,.025,0,-.065,0)
+ tube(plug,silver,[[0,0,0],[0,.063,0],[-.044,.076,0]],.013)
+ const spark=group(plug,-.073,.077,.06)
+ const flash=add(plug,new T.PointLight(0xffad42,0,1.42),-.073,.102,.18)
+ const flareMap=texture(128,128,ctx=>{
+  const g=ctx.createRadialGradient(64,64,0,64,64,64)
+  g.addColorStop(0,'#fffffd');g.addColorStop(.13,'#fffbc2');g.addColorStop(.32,'#ffb020a0');g.addColorStop(1,'#ff5d0000')
+  ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
+ })
+ const flare=add(spark,new T.Sprite(new T.SpriteMaterial({map:flareMap,depthWrite:false,blending:T.AdditiveBlending})))
+ const starMap=texture(128,128,ctx=>{
+  ctx.fillStyle='#fffce3';ctx.strokeStyle='#ffad19';ctx.lineWidth=5
+  const star=new Path2D('M64 4 Q69 57 123 64 Q70 69 64 124 Q59 70 5 64 Q58 57 64 4Z')
+  ctx.stroke(star);ctx.fill(star)
+ })
+ const star=add(spark,new T.Sprite(new T.SpriteMaterial({map:starMap,depthWrite:false})),0,0,.018)
+ const gold=flat(0xffaf1c),whiteHot=flat(0xfffee6)
+ const rays=Array.from({length:11},(_,i)=>oval(spark,i%3===0?gold:whiteHot,0,0,0,.01))
+ function drawSpark(state){
+  spark.visible=!!state&&state.age<.19
+  if(!spark.visible){flash.intensity=0;return}
+  const {age,clicks,kick}=state,t=age/.19
+  const strength=clicks===6?1.34:1
+  flash.intensity=kick*strength*1.85
+  flare.scale.setScalar(strength*(.43+.32*t));flare.material.opacity=kick
+  star.scale.setScalar(.33*kick*strength);star.material.rotation=.48*clicks+t*.46
+  rays.forEach((ray,i)=>{
+   const a=i*2.4+clicks*.91,len=.13+.16*((i*7+clicks)%11)/10
+   const r=strength*(.045+len*Math.sqrt(t))
+   ray.position.set(r*cos(a),r*sin(a)*.81-.056*t*t,.01)
+   ray.rotation.z=a
+   ray.scale.set((.065+.019*(i%3))*(1-t)*strength,.012*(1-t*t),.009)
+  })
+ }
  const pot=group(scene,0,1.36,0)
  lathe(pot,[[0,0],[1.19,0],[1.36,.028],[1.51,.105],[1.62,.26],[1.75,.68],[1.78,.78],[1.7,.8],[1.61,.68],[1.45,.23],[0,.2]],silver)
  ring(pot,1.76,.078,.778,shine); ring(pot,1.7,.03,.67,silver)
@@ -274,7 +311,7 @@ function makeKitchen(canvas){
  // Narrow blue halo directly above the jets.
  const glow=new T.Sprite(new T.SpriteMaterial({map:floorShadow,color:0x22bcff,blending:T.AdditiveBlending,depthWrite:false}))
  add(joint,glow,0,1.24,1.35);glow.scale.set(3.4,.7,1)
- return function draw({w,h,width,cx,cy,angle,focusY,zoom,power,out,lift,time,idle,move,heat=0,turning=0,gaze={x:0,y:0,near:false},burst=99,hoverAge=99,animate=false}){
+ return function draw({w,h,width,cx,cy,angle,focusY,zoom,power,ignition,out,lift,time,idle,move,heat=0,turning=0,gaze={x:0,y:0,near:false},burst=99,hoverAge=99,animate=false}){
   if(w!==lastW||h!==lastH){
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.8,1900/w,1750/h));renderer.setSize(w,h,false);lastW=w;lastH=h
   }
@@ -307,7 +344,8 @@ function makeKitchen(canvas){
   camera.position.set(0,Math.sin(angle)*22,Math.cos(angle)*22).add(aim)
   camera.lookAt(aim)
   stove.rotation.y=-.325*(1-zoom)+.006*idle*Math.sin(time*.5)
-  knob.rotation.z=-1.67*(zoom>.98?Math.sqrt(power):power)
+  drawSpark(ignition)
+  knob.rotation.z=ignition?-1.812*ignition.valve+.06*ignition.kick:-1.812*power
   pilot.visible=power>.5;glow.material.opacity=power*.85;glow.visible=angle<1.2
   light.intensity=power*(1.95+.25*Math.sin(time*24))
   flames.visible=power>.02;flames.scale.y=power*(1+.075*Math.sin(time*19))

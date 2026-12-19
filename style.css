@@ -68,10 +68,23 @@ footer button{pointer-events:auto;min-height:40px}
 #pager{display:flex;align-items:center;gap:18px;color:var(--ink);font:700 16px Fredoka,sans-serif}
 #pager button,.mobileNav button{width:42px;height:42px;background:#fffbf2;border-radius:50%;box-shadow:0 1px 6px #85410a20;border:1px solid #b3622c2b}
 #pager button:hover,.mobileNav button:hover{color:white;background:var(--orange)}
-#intro{position:absolute;left:0;bottom:4%;width:100%;display:flex;justify-content:space-between;padding:0 var(--pad);align-items:center;gap:12px;font:700 22px Fredoka}
-#intro>*{background:#fffbf2;padding:9px 18px;border-radius:30px}
-#skip{font:650 14px Pre;padding:12px}
-.opening #cover,.opening #decor,.opening #levels,.opening footer,#finish,#plates .plate{visibility:hidden}
+#intro{position:absolute;inset:0;pointer-events:none;z-index:3}
+#ignition,#skip{position:absolute;background:#fffaef;box-shadow:inset 0 1px 0 #fff,0 3px 0 #c77f4430,0 6px 20px #5924031c}
+#ignition{bottom:max(5svh,env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(360px,83vw);padding:14px 20px 17px;border-radius:24px;font:700 clamp(18px,2.7svh,23px)/1.1 Fredoka,sans-serif}
+.heatLabel{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.heatLabel svg{color:var(--orange);width:1em;height:1.12em;transform-origin:50% 90%}
+#heatValue{margin-left:auto;font-size:.94em;letter-spacing:0}
+.heatTrack{height:12px;border-radius:12px;overflow:hidden;background:#f3dfc9;box-shadow:inset 0 2px 3px #71350d26}
+#heatFill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffaf37,#ff5624);box-shadow:inset 0 -2px 0 #b0361236,inset 0 2px 1px #ffffff47}
+#ignition.lit .heatLabel svg{color:#1689fa}
+#ignition.lit #heatFill{background:linear-gradient(90deg,#62dcff,#1689fa)}
+#skip{pointer-events:auto;right:var(--pad);top:max(4svh,env(safe-area-inset-top));font:650 14px Pre;padding:13px 17px;border-radius:30px}
+#skip:hover{color:var(--orange);transform:translateX(2px)}
+@media(max-height:540px){
+ #ignition{bottom:3svh;padding:8px 16px 10px;font-size:16px;border-radius:18px;width:min(280px,80vw)}
+ .heatLabel{margin-bottom:5px}.heatTrack{height:8px}
+}
+.opening #cover,.opening #decor,.opening #levels,.opening #openLid,.opening footer,#finish,#plates .plate{visibility:hidden}
 .opening #stage:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse,#ffebc9,#fff7e8)}
 .opening header,.opening #levels,.opening footer{opacity:0;visibility:hidden;pointer-events:none}
 header{transition:opacity .35s}

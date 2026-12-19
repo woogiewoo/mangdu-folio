@@ -1,5 +1,7 @@
 # 다음 작업
 
+- [x] 홈 인트로에 밸브 연동 게이지, 점화 실패와 재시도, 파란 불꽃을 적용했다.
+
 ## 기기 간 연결
 
 - [x] 공개 저장소에 GitHub Pages를 연결했다. https://woogiewoo.github.io/mangdu-folio/

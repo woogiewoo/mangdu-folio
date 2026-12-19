@@ -46,6 +46,48 @@ function resize(){
  if(inScene)window.scrollTo(0,Math.round(last*step))
  dirty=true
 }
+// The valve can open without a flame. Each click advances the same gauge
+// that follows the handle back to zero after the failed first attempt.
+const strikes=[1,1.26,1.52,3.19,3.41,3.63]
+const catchAt=strikes.at(-1), pullBack=catchAt+.43, introEnd=pullBack+1.48
+const gauge=$('#ignition'),heatText=$('#heatText'),heatValue=$('#heatValue'),heatFill=$('#heatFill'),heatIcon=$('svg',gauge)
+function ignitionAt(t){
+ const back=span(t,1.91,2.36),retry=span(t,2.62,3.15)
+ const valve=span(t,.35,.94)-back+retry
+ const clicks=strikes.filter(at=>t>=at).length
+ const age=clicks?t-strikes[clicks-1]:99
+ const kick=1-span(age,.015,.17)
+ const catchUp=span(t,catchAt,catchAt+.11)
+ const burst=catchUp*(1-span(t,catchAt+.11,catchAt+.42))
+ const power=catchUp+.34*burst
+ const ticks=strikes.map(at=>span(t,at,at+.085))
+ const value=40*valve+9*(ticks[0]+ticks[1]+ticks[2])*(1-back)
+  +18*retry+12*ticks[3]+13*ticks[4]+17*catchUp
+ const label=t>=catchAt?'All fired up!':t>=1.91&&t<3.19?'One more try...':'Heating up...'
+ return {valve,power,clicks,age,kick,burst,label,percent:Math.round(value)}
+}
+function strikeSound(){
+ if(!audio||sound.getAttribute('aria-pressed')!=='true')return
+ const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime
+ osc.type='triangle';osc.frequency.setValueAtTime(3200,t);osc.frequency.exponentialRampToValueAtTime(280,t+.032)
+ gain.gain.setValueAtTime(.19,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.046)
+ osc.connect(gain).connect(audio.destination);osc.start();osc.stop(t+.05)
+}
+function showIgnition(state){
+ const {clicks,kick,burst,label,percent}=state
+ if(clicks>intro.clicks){
+  strikeSound();intro.clicks=clicks
+  if(clicks===strikes.length)steamSound()
+ }
+ if(heatText.textContent!==label)heatText.textContent=label
+ if(gauge.getAttribute('aria-valuenow')!==String(percent)){
+  gauge.setAttribute('aria-valuenow',percent)
+  heatValue.textContent=percent+'%'
+  heatFill.style.width=percent+'%'
+ }
+ gauge.classList.toggle('lit',clicks===strikes.length)
+ heatIcon.style.transform='scale('+(1+.24*kick+.2*burst)+') rotate('+((clicks%2?1:-1)*kick*12)+'deg)'
+}
 function endIntro(){
  intro=null
  document.body.classList.remove('opening')
@@ -55,7 +97,7 @@ function startIntro(){
  if(!inScene)return
  window.scrollTo(0,0);progress=smoothed=0;autoScroll=null
  if(!draw){endIntro();canvas.animate([{transform:'scale(1.16)',opacity:.2},{transform:'scale(.98)',opacity:1,offset:.8},{transform:'scale(1)',opacity:1}],{duration:1550,easing:'ease-out'});return}
- intro={last:0,elapsed:0,lit:false};document.body.classList.add('opening');dirty=true
+ intro={last:0,elapsed:0,clicks:0};document.body.classList.add('opening');dirty=true
 }
 function go(n,instant=false){
  endIntro()
@@ -167,24 +209,25 @@ function frame(now){
   if(intro.last)intro.elapsed+=Math.min(.09,(now-intro.last)*.001)
   intro.last=now
  }
- const sec=intro?intro.elapsed:4
- if(intro&&sec>.36&&!intro.lit){tick(950);intro.lit=true}
- if(intro&&sec>2.23)endIntro()
- const zoom=1-span(sec,.75,2.22)
+ if(intro&&intro.elapsed>=introEnd)endIntro()
+ const sec=intro?intro.elapsed:introEnd
+ const ignition=intro?ignitionAt(sec):null
+ if(ignition)showIgnition(ignition)
+ const zoom=1-span(sec,pullBack,introEnd)
  const level=Math.min(7,Math.floor(p+.54))
  if(level!==current)setLevel(level)
  const open=span(p,.08,.84),lift=span(p,0,.59),out=span(p,6.35,6.98)
  const move=Array.from({length:6},(_,i)=>span(p,i+1.12,i+1.78))
- const exposure=span(sec,1.28,2.14)*(1-span(p,.085,.36))
+ const exposure=span(sec,pullBack+.53,introEnd-.08)*(1-span(p,.085,.36))
  const viewH=mobile?Math.max(h<660?16.8:15.4,6.02*h/w):Math.max(9.68,13.12*h/w)
  const diameter=Math.min(w*(phone.matches?.96:.87),h-(h<615&&!mobile?78:mobile?182:116),h*(mobile?.81:.875))
  const topW=w*3.88/diameter
- const width=mix(mix(viewH*w/h,topW,open),Math.max(2.3,1.86*w/h),zoom)
+ const width=mix(mix(viewH*w/h,topW,open),Math.max(1.68,1.94*w/h),zoom)
  const cx=mix(mix(mobile?.5:.684,.5,open),.5,zoom)
- const cy=mix(mix(mobile?.615:.502,mobile?.49:.505,open),.55,zoom)
+ const cy=mix(mix(mobile?.615:.502,mobile?.49:.505,open),mobile?.49:.51,zoom)
  const angle=mix(mix(.293,Math.PI/2-.00001,open),.048,zoom)
  const focusY=mix(mix(3.04,5.14,open),.78,zoom)
- const power=span(sec,.31,.605)*(1-span(p,6.62,6.9))
+ const power=(ignition?.power??1)*(1-span(p,6.62,6.9))
  const idle=(1-span(p,0,.17))*(1-zoom)*(1)
  const sceneWidth=mix(width,viewH*w/h,out)
  // The basket and its HTML cards share the same camera movement.
@@ -204,7 +247,7 @@ function frame(now){
  }
  let projection
  if(draw){
-  projection=draw({w,h,width:sceneWidth,cx:sceneX,cy:sceneY,angle:mix(angle,.48,out),focusY:mix(focusY,1.2,out),zoom,power,out,lift,time,idle,move,heat,turning,gaze,hoverAge:time-hoverAt,burst:time-burstAt,animate:true})
+  projection=draw({w,h,width:sceneWidth,cx:sceneX,cy:sceneY,angle:mix(angle,.48,out),focusY:mix(focusY,1.2,out),zoom,power,ignition,out,lift,time,idle,move,heat,turning,gaze,hoverAge:time-hoverAt,burst:time-burstAt,animate:true})
  }else{
   canvas.dataset.mode=level===0?'hero':level===7?'end':'tray'
   const hero=level===0||level===7
@@ -212,7 +255,7 @@ function frame(now){
   canvas.style.backgroundSize=size+'px '+size+'px'
   canvas.style.backgroundPosition=((hero?sceneX:.5)*w-size/2)+'px '+((hero?sceneY:mobile?.49:.505)*h-size/2)+'px'
  }
- fade($('#intro'),1-span(sec,1.1,1.68))
+ fade($('#intro'),1-span(sec,pullBack+.05,pullBack+.43))
  fade($('#cover'),exposure);fade($('#decor'),exposure*(1-span(p,.01,.135)));fade($('#finish'),span(out,.47,1))
  $('#openLid').inert=exposure<.8
  $('#cover').style.translate=mobile?'none':-(1-exposure)*24+'px 0'
