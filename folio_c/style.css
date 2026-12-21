@@ -294,17 +294,32 @@ html:has(body.opening),body.opening{overflow:hidden;overscroll-behavior:none}
 #heatFill{transition:none}
 
 #holdHint{position:absolute;top:52%;left:calc(50% + 23.8svh);color:var(--orange);font:700 min(6.6svh,4.75vw)/1 Caveat,cursive;letter-spacing:-.03em;white-space:nowrap;rotate:6deg;pointer-events:none;filter:drop-shadow(0 1px 1px #fff9ee)}
-#holdHint span{display:block;animation:hintBreath 1.8s ease-in-out infinite}
-#holdHint svg{--arrow-shift:-.18em .045em;animation:hintPoint 1.8s ease-in-out infinite;position:absolute;width:1.45em;height:1em;left:-.64em;top:.8em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
-@keyframes hintBreath{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.12);opacity:1}}
+#holdHint span{display:block;transform-origin:50% 85%;animation:hintPress 2.7s ease-in-out infinite}
+#holdHint svg{--arrow-shift:-.18em .045em;animation:hintPoint 2.7s ease-in-out infinite;position:absolute;width:1.45em;height:1em;left:-.64em;top:.8em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+#holdHint span::after{content:"";position:absolute;bottom:-.07em;right:1%;width:45%;height:.105em;border-radius:60% 35% 55% 40%;background:currentColor;transform-origin:left;animation:hintLine 2.7s ease-in-out infinite}
+@keyframes hintPress{
+ 0%,8%,100%{transform:none}
+ 15%,47%{transform:translateY(.06em) scale(.98,.9)}
+ 54%{transform:translateY(-.04em) scale(1.02,1.06)}
+ 62%{transform:none}
+}
+@keyframes hintLine{
+ 0%,12%,96%,100%{transform:rotate(-4deg) scaleX(0)}
+ 46%,82%{transform:rotate(-4deg) scaleX(1)}
+}
 @media(max-aspect-ratio:4/5){
  #holdHint{left:50%;top:calc(50% + 26svh);translate:-50% 0;rotate:-5deg;font-size:min(11vw,5.6svh)}
  #holdHint svg{--arrow-shift:0 -.22em;left:48%;top:-1.12em;transform:scaleY(-1) rotate(-24deg)}
 }
 @media(aspect-ratio > 4/5) and (max-aspect-ratio:6/5){#holdHint{top:53%;left:74%;font-size:4.15vw}}
-@keyframes hintPoint{0%,100%{translate:0 0}50%{translate:var(--arrow-shift)}}
-@keyframes hintGlow{0%,100%{opacity:.56}50%{opacity:1}}
+@keyframes hintPoint{
+ 0%,8%,62%,100%{translate:0 0}
+ 15%,47%{translate:var(--arrow-shift)}
+ 54%{translate:.03em .02em}
+}
+#holdHint span{position:relative}
 @media(prefers-reduced-motion:reduce){
- #holdHint span,#holdHint svg{animation:hintGlow 1.8s ease-in-out infinite}
+ #holdHint span,#holdHint svg{animation:none}
+ #holdHint span::after{animation-name:hintLine;animation-duration:3s}
 }
 @media(max-aspect-ratio:4/5) and (max-height:650px){#holdHint{top:74.5%;font-size:5svh}}
