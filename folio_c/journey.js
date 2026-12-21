@@ -141,7 +141,7 @@ function retryReady() {
     dirty = true
 }
 function releasePress(key) {
-    if (!intro || intro.owner !== key || !['holding','first'].includes(intro.phase)) return
+    if (!intro || intro.auto || intro.owner !== key || !['holding','first'].includes(intro.phase)) return
     holdHint.dataset.motion = 'bounce'
     Object.assign(intro,{phase:'draining',resumePhase:intro.phase,from:intro.elapsed,
         owner:null,drainTime:0,last:performance.now()})
@@ -150,9 +150,15 @@ function releasePress(key) {
 press.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return
     press.setPointerCapture(e.pointerId)
+    if (e.pointerType !== "touch") beginPress(e.pointerId)
+}
+press.onpointerup = e => {
+    if (e.pointerType !== 'touch') return releasePress(e.pointerId)
+    if (!e.isPrimary || !intro || (!intro.waiting && intro.phase !== 'draining')) return
+    intro.auto = true
     beginPress(e.pointerId)
 }
-press.onpointerup = press.onpointercancel = press.onlostpointercapture = e => releasePress(e.pointerId)
+press.onpointercancel = press.onlostpointercapture = e => releasePress(e.pointerId)
 press.oncontextmenu = e => e.preventDefault()
 press.onkeydown = e => {
     if (e.key !== ' ' && e.key !== 'Enter') return
@@ -193,6 +199,7 @@ function startIntro() {
     if (!inScene) return
     window.scrollTo(0, 0); progress = smoothed = 0; autoScroll = null
     if (!draw) { endIntro(); canvas.animate([{ transform: 'scale(1.16)', opacity: .2 }, { transform: 'scale(.98)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1550, easing: 'ease-out' }); return }
+    holdHint.querySelector('span').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to start!' : 'Press & hold!'
     press.hidden = false
     intro = { phase:"ready", waiting:true, last: 0, elapsed: 0, clicks: 0 }; document.body.classList.add('opening'); dirty = true
 }
@@ -322,7 +329,10 @@ function frame(now) {
             intro.phase = 'miss'
             intro.owner = null
         }
-        if (intro.phase === 'miss' && intro.elapsed >= restAt) retryReady()
+        if (intro.phase === 'miss' && intro.elapsed >= restAt) {
+            if (!intro.auto) retryReady()
+            else if (intro.elapsed >= retryAt) intro.phase = 'holding'
+        }
         if (intro.phase === 'holding' && intro.elapsed >= holdEnd) {
             steamSound()
             intro.phase = 'lit'
@@ -339,6 +349,11 @@ function frame(now) {
         if (held) holdHint.dataset.motion = 'down'
         else if (holdHint.dataset.motion === 'down') holdHint.dataset.motion = 'bounce'
         ignition.label = {ready:'Ready?',first:'Hold on!',miss:'Oops!',retry:'Hold again!',holding:'Keep holding!',draining:'Press & hold',lit:'All fired up!'}[phase]
+        if (intro.auto) {
+            ignition.label = {first:'Heating up!',miss:sec >= restAt ? 'One more try!' : 'Oops!',holding:'Almost there!',lit:'All fired up!'}[phase]
+            const cue = phase === 'first' ? 'Heating up!' : phase === 'miss' ? 'Oops!' : phase === 'lit' ? 'Ta-da!' : 'Almost there!'
+            if (holdHint.firstChild.textContent !== cue) holdHint.firstChild.textContent = cue
+        }
         const active = phase === 'draining' ? intro.resumePhase : phase
         if (active === 'first') ignition.percent = Math.min(66, Math.floor(67 * (sec-firstStart)/(firstEnd-firstStart)))
         if (active === 'holding') ignition.percent = Math.min(99, Math.floor(100 * (sec-retryAt)/(holdEnd-retryAt)))
@@ -346,7 +361,7 @@ function frame(now) {
         if (phase === 'draining') Object.assign(ignition,{age:99,kick:0,burst:0,power:0})
         if (phase === 'lit') ignition.percent = 100
         if (phase === 'retry') ignition.percent = 0
-        press.setAttribute('aria-label',intro.waiting ? 'Press & hold!' : ignition.label)
+        press.setAttribute('aria-label',intro.waiting ? holdHint.firstChild.textContent : ignition.label)
         showIgnition(ignition)
     }
     const zoom = 1 - span(sec, pullBack, introEnd)

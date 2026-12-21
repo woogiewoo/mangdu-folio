@@ -332,3 +332,6 @@ html:has(body.opening),body.opening{overflow:hidden;overscroll-behavior:none}
  #holdHint span{animation-duration:3s}
 }
 @media(max-aspect-ratio:4/5) and (max-height:650px){#holdHint{top:74.5%;font-size:5svh}}
+
+body.opening,body.opening #stage,body.opening #stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ignitePress{-webkit-tap-highlight-color:transparent}
