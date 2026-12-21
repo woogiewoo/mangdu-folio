@@ -28,7 +28,7 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
                 return '<a class="bun" href="#project/' + w.id + '/tray"><span class="thumb ' + img.key + '">' + pic(img.key, w.title) + (img.video ? '<i>' + icon('play') + '</i>' : '') + '</span><b>' + w.title + icon('up') + '</b><span class="boil" aria-hidden="true"><span></span><span></span><span></span><span></span></span></a>'
             }).join('') + '</div><div class="mobileNav"><button aria-label="이전 카드">' + icon('left') + '</button><span>1 / ' + items.length + '</span><button aria-label="다음 카드">' + icon('right') + '</button></div>')
     plates.append(section)
-    if (!index) $('button', section).onclick = () => info(true)
+    if (!index) $('button', section).onclick = () => { cancelMove(); info(true) }
     else {
         let j = 0
         const setCard = dir => {
@@ -272,6 +272,7 @@ function frame(now) {
     decor.style.top = h * (mobile ? .615 : .502) + 'px'
     decor.style.fontSize = unit + 'px'
     plates.classList.toggle('underLid', !!projection)
+    canvas.style.pointerEvents = projection ? 'none' : ''
     plates.style.width = diameter + 'px'
     plates.style.left = (w * .5 + (projection ? 0 : dx)) + 'px'
     plates.style.top = (h * (mobile ? .49 : .505) + (projection ? 0 : dy)) + 'px'
@@ -280,7 +281,7 @@ function frame(now) {
             const { origin, right, down } = projection
             const dx = origin.x * w / 2, dy = ((mobile ? .01 : -.005) - origin.y / 2) * h
             el.style.transform = 'matrix(' + [right.x * w / (2 * diameter), -right.y * h / (2 * diameter), down.x * w / (2 * diameter), -down.y * h / (2 * diameter), dx, dy].join(',') + ')'
-            fade(el, 1); el.inert = open < .88
+            fade(el, 1)
             return
         }
         const leaving = move[i]
