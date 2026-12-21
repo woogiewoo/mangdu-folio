@@ -294,12 +294,14 @@ html:has(body.opening),body.opening{overflow:hidden;overscroll-behavior:none}
 #heatFill{transition:none}
 
 #holdHint{position:absolute;top:52%;left:calc(50% + 23.8svh);color:var(--orange);font:700 min(6.6svh,4.75vw)/1 Caveat,cursive;letter-spacing:-.03em;white-space:nowrap;rotate:6deg;pointer-events:none;filter:drop-shadow(0 1px 1px #fff9ee)}
-#holdHint span{display:block;animation:hintBreath 2.1s ease-in-out infinite}
-#holdHint svg{position:absolute;width:1.45em;height:1em;left:-.64em;top:.8em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
-@keyframes hintBreath{0%,100%{transform:scale(.97);opacity:.87}50%{transform:scale(1.065);opacity:1}}
+#holdHint span{display:block;animation:hintBreath 1.8s ease-in-out infinite}
+#holdHint svg{--arrow-shift:-.18em .045em;animation:hintPoint 1.8s ease-in-out infinite;position:absolute;width:1.45em;height:1em;left:-.64em;top:.8em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+@keyframes hintBreath{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.12);opacity:1}}
 @media(max-aspect-ratio:4/5){
  #holdHint{left:50%;top:calc(50% + 26svh);translate:-50% 0;rotate:-5deg;font-size:min(11vw,5.6svh)}
- #holdHint svg{left:48%;top:-1.12em;transform:scaleY(-1) rotate(-24deg)}
+ #holdHint svg{--arrow-shift:0 -.22em;left:48%;top:-1.12em;transform:scaleY(-1) rotate(-24deg)}
 }
-@media(min-aspect-ratio:4/5) and (max-aspect-ratio:6/5){#holdHint{top:53%;left:74%;font-size:4.15vw}} @media(prefers-reduced-motion:reduce){#holdHint span{animation:none}}
+@media(aspect-ratio > 4/5) and (max-aspect-ratio:6/5){#holdHint{top:53%;left:74%;font-size:4.15vw}}
+@keyframes hintPoint{0%,100%{translate:0 0}50%{translate:var(--arrow-shift)}}
+@media(prefers-reduced-motion:reduce){#holdHint span,#holdHint svg{animation:none}}
 @media(max-aspect-ratio:4/5) and (max-height:650px){#holdHint{top:74.5%;font-size:5svh}}
