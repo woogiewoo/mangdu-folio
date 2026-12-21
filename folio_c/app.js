@@ -72,7 +72,7 @@ const archiveGroups=[4,0,3,2,1].map(id=>groups[id])
 filters.innerHTML='<a href="#grid">All</a>'+archiveGroups.map(g=>'<a style="--pastel:'+g.color+'" href="#grid/'+g.key+'">'+icon(g.icon)+g.name+'</a>').join('')
 function showGrid(key){
  const g=groups.find(x=>x.key===key)
- pool=(g?[g]:archiveGroups).flatMap(group=>works.filter(w=>w.cat===group.id))
+ pool=g?works.filter(w=>w.cat===g.id):trayWorks
  filter=g?g.key:''
  $('#collection').textContent=g?g.name:'All Works'
  $('#total').textContent=String(pool.length).padStart(2,'0')
@@ -136,7 +136,7 @@ function openWork(w){
    ${w.items.length>1?'<div class="step"><button class="circle" data-media="-1" aria-label="이전 장면">'+icon('left')+'</button><span id="counter"></span><button class="circle" data-media="1" aria-label="다음 장면">'+icon('right')+'</button></div>':''}</div>
   </div>
   <div class="copy"><span class="source">${w.source}</span>
-   <h2 id="dialog-title">${w.title}</h2><h3>${w.role}</h3><p class="ask">${w.question}</p><p>${w.desc}</p>
+   <h2 id="dialog-title">${w.title}</h2><h3>${w.role}</h3><p class="ask">${w.question}</p><p>${w.desc.replace(/\n/g,'<br>')}</p>
    ${w.items.length>1?'<div class="thumbs">'+thumbs+'</div>':''}
   </div>
  </div>
@@ -149,7 +149,7 @@ function openWork(w){
   const v=$('video',page)
   if(v){
    const btn=$('.bigplay',page)
-   btn.onclick=()=>v.play().catch(()=>{if(v.error)$('#caption').textContent='브라우저에서 영상을 재생할 수 없습니다.'})
+   btn.onclick=()=>v.play().catch(()=>{if(v.error)$('#caption').textContent='브라우저에서 영상을 재생할 수 없습니다'})
    v.onplay=()=>{btn.hidden=true;$$('video',reel).forEach(other=>{if(other!==v)other.pause()})}
    v.onended=()=>btn.hidden=false
   }else{
@@ -288,17 +288,19 @@ function info(about){
  <div class="modal-head"><strong>${about?'Profile':'Contact'}</strong>${closeButton}</div>
  <div class="bio">
  ${about?`<div class="hello"><h2 id="dialog-title">박성욱<br><span>Seonguk Park</span></h2><img src="dumpling.svg" alt="뿔테안경을 쓴 만두"></div>
- <p>만두를 좋아하는 디자이너 박성욱입니다. 제 소개를 한 줄 쓰다가, 좋아하는 만두를 직접 꺼내 보듯 제 작업을 볼 수 있으면 좋겠다고 생각했습니다. 그래서 이곳에는 찜기가 있고, 만두는 뿔테안경을 쓰고 있습니다.</p>
- <p>저는 사람이 잠깐 멈추는 순간을 유심히 봅니다. 귀인동 먹거리촌에 제안한 캐릭터도 골목을 걷다 쉬어 가는 사람에게서 시작했습니다. 〈마포나루의 함박눈〉에서는 우산을 나눠 쓴 고양이들을 그려 엽서로 인쇄했습니다.</p>
- <p>함께 일할 때는 기준을 먼저 맞춥니다. 졸업전시 웹사이트 구축 팀장을 맡았을 때는 작품 등록 양식을 만들고 팀원 17명의 일정과 수정 사항을 정리해 개막일에 맞춰 사이트를 열었습니다.</p>
- <a class="selected" href="goods.html">굿즈와 일러스트 선별 작업 ↗</a><div class="cv"><b>2026.05 – 07</b><span>네이콘 디자인팀 인턴</span><b>2026.02</b><span>한국폴리텍대학 서울정수캠퍼스<br>시각디자인과 졸업</span></div>`:
+ <h3 class="profileLead">이 찜기 안에는 뭐가 들었을까?</h3>
+ <p>아직 뚜껑을 열어 보지도 않았는데, 저는 벌써 따뜻한 만두를 한 입 베어 무는 상상을 합니다.</p>
+ <p>디자인도 이렇게 시작된다고 생각해요. 무심코 지나가던 사람의 걸음을 잠깐 늦추고, 그 안에 어떤 이야기가 있을지 궁금하게 만드는 일이지요.</p>
+ <p>저는 그 호기심이 애정으로 이어지는 순간을 좋아합니다. 좋아하는 캐릭터를 매일 메는 가방에 달고, 소중한 장면이 담긴 엽서를 책상 위에 올려두는 것처럼요.</p>
+ <p><strong>처음 눈길이 머무는 순간부터 오래도록 곁에 두고 싶은 마음까지 디자인하는 박성욱입니다.</strong></p>
+ <div class="cv"><b>2026.09 – 11</b><span>2D 모션그래픽 및 영상 디자인 과정 이수</span><b>2026.05 – 08</b><span>네이콘 디자인팀 인턴</span><b>2026.02</b><span>한국폴리텍대학 서울정수캠퍼스<br>시각디자인과 졸업</span></div>`:
  `<h2 id="dialog-title">Let's talk<span>!</span></h2><p>작업이나 협업에 관한 이야기는 메일로 보내주세요.</p>`}
  <div class="email"><a href="mailto:${email}">${email} ${icon('up')}</a><button class="circle" id="copy" aria-label="이메일 주소 복사">${icon('copy')}</button></div>
  <div class="feedback" role="status"></div>
  </div>`
  $('#copy').onclick=async()=>{
   const feedback=$('.feedback')
-  try{await navigator.clipboard.writeText(email);feedback.textContent='이메일 주소를 복사했습니다.'}
+  try{await navigator.clipboard.writeText(email);feedback.textContent='이메일 주소를 복사했습니다'}
   catch{
    const r=document.createRange();r.selectNodeContents($('.email a'));getSelection().removeAllRanges();getSelection().addRange(r)
    feedback.textContent='선택된 이메일 주소를 복사해 주세요.'
