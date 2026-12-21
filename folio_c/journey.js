@@ -99,6 +99,7 @@ function strikeSound() {
     src.connect(audio.destination)
     src.start()
 }
+const holdHint = $('#holdHint')
 const press = $('#ignitePress')
 const firstStart = .48, firstEnd = strikes[2] + .13, holdEnd = catchAt + .11
 function beginPress(key) {
@@ -177,6 +178,7 @@ function showIgnition(state) {
 }
 function endIntro() {
     intro = null
+    holdHint.hidden = true
     press.hidden = true
     document.body.classList.remove('opening')
     dirty = true
@@ -326,7 +328,8 @@ function frame(now) {
     const ignition = intro ? ignitionAt(sec) : null
     if (ignition) {
         const phase = intro.phase
-        ignition.label = {ready:'Press & hold',first:'Hold on!',miss:'Oops!',retry:'Hold again!',holding:'Keep holding!',draining:'Press & hold',lit:'All fired up!'}[phase]
+        holdHint.hidden = phase !== 'ready' && phase !== 'retry'
+        ignition.label = {ready:'Ready?',first:'Hold on!',miss:'Oops!',retry:'Hold again!',holding:'Keep holding!',draining:'Press & hold',lit:'All fired up!'}[phase]
         const active = phase === 'draining' ? intro.resumePhase : phase
         if (active === 'first') ignition.percent = Math.min(66, Math.floor(67 * (sec-firstStart)/(firstEnd-firstStart)))
         if (active === 'holding') ignition.percent = Math.min(99, Math.floor(100 * (sec-retryAt)/(holdEnd-retryAt)))
@@ -334,7 +337,7 @@ function frame(now) {
         if (phase === 'draining') Object.assign(ignition,{age:99,kick:0,burst:0,power:0})
         if (phase === 'lit') ignition.percent = 100
         if (phase === 'retry') ignition.percent = 0
-        press.setAttribute('aria-label',ignition.label)
+        press.setAttribute('aria-label',holdHint.hidden ? ignition.label : 'Press & hold!')
         showIgnition(ignition)
     }
     const zoom = 1 - span(sec, pullBack, introEnd)
