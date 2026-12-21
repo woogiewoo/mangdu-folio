@@ -100,8 +100,14 @@ function strikeSound() {
     src.start()
 }
 const press = $('#ignitePress')
-const holdEnd = catchAt + .11
+const firstStart = .48, firstEnd = strikes[2] + .13, holdEnd = catchAt + .11
 function beginPress(key) {
+    if (intro?.phase === 'draining') {
+        intro.phase = intro.resumePhase
+        intro.owner = key
+        intro.last = performance.now()
+        return
+    }
     if (!intro?.waiting) return
     if (intro.phase === 'ready') {
         try {
@@ -113,7 +119,8 @@ function beginPress(key) {
             if (audio.state !== 'running') audio.resume().catch(() => {})
         } catch { /* Visual ignition works without audio. */ }
         intro.phase = 'first'
-        intro.elapsed = .48
+        intro.owner = key
+        intro.elapsed = firstStart
     } else {
         intro.phase = 'holding'
         intro.owner = key
@@ -129,7 +136,10 @@ function retryReady() {
     dirty = true
 }
 function releasePress(key) {
-    if (intro?.phase === 'holding' && intro.owner === key) retryReady()
+    if (!intro || intro.owner !== key || !['holding','first'].includes(intro.phase)) return
+    Object.assign(intro,{phase:'draining',resumePhase:intro.phase,from:intro.elapsed,
+        owner:null,drainTime:0,last:performance.now()})
+    dirty = true
 }
 press.onpointerdown = e => {
     if (!e.isPrimary || e.button !== 0) return
@@ -145,7 +155,7 @@ press.onkeydown = e => {
 }
 press.onkeyup = e => releasePress(e.code)
 function interruptHold() {
-    if (intro?.phase === 'holding') retryReady()
+    if (intro) releasePress(intro.owner)
 }
 press.onblur = interruptHold
 window.addEventListener('blur',interruptHold)
@@ -154,7 +164,7 @@ function showIgnition(state) {
     const { clicks, kick, burst, label, percent } = state
     if (clicks > intro.clicks) {
         strikeSound(); intro.clicks = clicks
-        if (clicks === strikes.length) steamSound()
+
     }
     if (heatText.textContent !== label) heatText.textContent = label
     if (gauge.getAttribute('aria-valuenow') !== String(percent)) {
@@ -162,7 +172,7 @@ function showIgnition(state) {
         heatValue.textContent = percent + '%'
         heatFill.style.width = percent + '%'
     }
-    gauge.classList.toggle('lit', clicks === strikes.length)
+    gauge.classList.toggle('lit', percent === 100)
     heatIcon.style.transform = 'scale(' + (1 + .24 * kick + .2 * burst) + ') rotate(' + ((clicks % 2 ? 1 : -1) * kick * 12) + 'deg)'
 }
 function endIntro() {
@@ -286,10 +296,27 @@ function frame(now) {
     const time = now * .001
     if (intro && !intro.waiting) {
         // Keep the ignition visible even on an initial slow WebGL shader compile.
-        if (intro.last) intro.elapsed += clamp((now - intro.last) / 90) * .09
+        const delta = clamp((now - intro.last) / 90) * .09
         intro.last = now
-        if (intro.phase === 'first' && intro.elapsed >= restAt) retryReady()
+        if (intro.phase === 'draining') {
+            const first = intro.resumePhase === 'first'
+            const base = first ? firstStart : retryAt
+            intro.drainTime += delta
+            const duration = .38 + .5 * (intro.from - base) / ((first ? firstEnd : holdEnd) - base)
+            intro.elapsed = mix(intro.from,base,span(intro.drainTime,0,duration))
+            intro.clicks = strikes.filter(t=>t<=intro.elapsed).length
+            if (intro.drainTime >= duration) {
+                if (first) Object.assign(intro,{phase:'ready',waiting:true,elapsed:0,clicks:0})
+                else retryReady()
+            }
+        } else intro.elapsed += delta
+        if (intro.phase === 'first' && intro.elapsed >= firstEnd) {
+            intro.phase = 'miss'
+            intro.owner = null
+        }
+        if (intro.phase === 'miss' && intro.elapsed >= restAt) retryReady()
         if (intro.phase === 'holding' && intro.elapsed >= holdEnd) {
+            steamSound()
             intro.phase = 'lit'
             intro.owner = null
         }
@@ -299,8 +326,12 @@ function frame(now) {
     const ignition = intro ? ignitionAt(sec) : null
     if (ignition) {
         const phase = intro.phase
-        ignition.label = {ready:'화면을 눌러 시작',first:'점화 중…',retry:'이번엔 꾹 눌러주세요',holding:'계속 눌러주세요',lit:'점화 성공!'}[phase]
-        if (phase === 'holding') ignition.percent = Math.min(99,Math.floor(100 * (sec - retryAt) / (holdEnd - retryAt)))
+        ignition.label = {ready:'Press & hold',first:'Hold on!',miss:'Oops!',retry:'Hold again!',holding:'Keep holding!',draining:'Press & hold',lit:'All fired up!'}[phase]
+        const active = phase === 'draining' ? intro.resumePhase : phase
+        if (active === 'first') ignition.percent = Math.min(66, Math.floor(67 * (sec-firstStart)/(firstEnd-firstStart)))
+        if (active === 'holding') ignition.percent = Math.min(99, Math.floor(100 * (sec-retryAt)/(holdEnd-retryAt)))
+        if (phase === 'holding') ignition.power = 0
+        if (phase === 'draining') Object.assign(ignition,{age:99,kick:0,burst:0,power:0})
         if (phase === 'lit') ignition.percent = 100
         if (phase === 'retry') ignition.percent = 0
         press.setAttribute('aria-label',ignition.label)
