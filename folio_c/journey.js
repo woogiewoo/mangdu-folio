@@ -99,24 +99,57 @@ function strikeSound() {
     src.connect(audio.destination)
     src.start()
 }
-const turnValve = $('#turnValve')
-function placeValve(x,y,size) {
-    Object.assign(turnValve.style,{left:x+'px',top:y+'px',width:Math.max(52,size)+'px'})
-    turnValve.hidden = false
-}
-turnValve.onclick = () => {
+const press = $('#ignitePress')
+const holdEnd = catchAt + .11
+function beginPress(key) {
     if (!intro?.waiting) return
+    if (intro.phase === 'ready') {
+        try {
+            if (!audio) {
+                audio = new AudioContext({latencyHint:'interactive'})
+                sound.setAttribute('aria-pressed','true')
+                sound.title = '효과음 끄기'
+            }
+            if (audio.state !== 'running') audio.resume().catch(() => {})
+        } catch { /* Visual ignition works without audio. */ }
+        intro.phase = 'first'
+        intro.elapsed = .48
+    } else {
+        intro.phase = 'holding'
+        intro.owner = key
+        intro.elapsed = retryAt
+    }
     intro.waiting = false
-    turnValve.hidden = true
-    gauge.hidden = false
+    intro.last = performance.now()
     dirty = true
-    try {
-        if (!audio) audio = new AudioContext({latencyHint:'interactive'})
-        if (audio.state !== 'running') audio.resume().catch(() => {})
-        sound.setAttribute('aria-pressed','true')
-        sound.title = '효과음 끄기'
-    } catch { /* Continue silently when Web Audio is unavailable. */ }
+    tick(310)
 }
+function retryReady() {
+    Object.assign(intro,{phase:'retry',owner:null,waiting:true,last:0,elapsed:retryAt,clicks:3})
+    dirty = true
+}
+function releasePress(key) {
+    if (intro?.phase === 'holding' && intro.owner === key) retryReady()
+}
+press.onpointerdown = e => {
+    if (!e.isPrimary || e.button !== 0) return
+    press.setPointerCapture(e.pointerId)
+    beginPress(e.pointerId)
+}
+press.onpointerup = press.onpointercancel = press.onlostpointercapture = e => releasePress(e.pointerId)
+press.oncontextmenu = e => e.preventDefault()
+press.onkeydown = e => {
+    if (e.key !== ' ' && e.key !== 'Enter') return
+    e.preventDefault()
+    if (!e.repeat) beginPress(e.code)
+}
+press.onkeyup = e => releasePress(e.code)
+function interruptHold() {
+    if (intro?.phase === 'holding') retryReady()
+}
+press.onblur = interruptHold
+window.addEventListener('blur',interruptHold)
+document.addEventListener('visibilitychange',()=>{if(document.hidden) interruptHold()})
 function showIgnition(state) {
     const { clicks, kick, burst, label, percent } = state
     if (clicks > intro.clicks) {
@@ -134,16 +167,16 @@ function showIgnition(state) {
 }
 function endIntro() {
     intro = null
-    turnValve.hidden = true
+    press.hidden = true
     document.body.classList.remove('opening')
     dirty = true
 }
-function startIntro(waiting = true) {
+function startIntro() {
     if (!inScene) return
     window.scrollTo(0, 0); progress = smoothed = 0; autoScroll = null
     if (!draw) { endIntro(); canvas.animate([{ transform: 'scale(1.16)', opacity: .2 }, { transform: 'scale(.98)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1550, easing: 'ease-out' }); return }
-    gauge.hidden = waiting
-    intro = { waiting, last: 0, elapsed: 0, clicks: 0 }; document.body.classList.add('opening'); dirty = true
+    press.hidden = false
+    intro = { phase:"ready", waiting:true, last: 0, elapsed: 0, clicks: 0 }; document.body.classList.add('opening'); dirty = true
 }
 function go(n, instant = false) {
     endIntro()
@@ -158,13 +191,13 @@ addEventListener('wheel', cancelMove, { passive: true })
 addEventListener('touchstart', cancelMove, { passive: true })
 addEventListener('scroll', () => {
     if (!inScene) return
-    if (scrollY > 1 && intro) endIntro()
+    if (scrollY > 1 && intro) window.scrollTo(0,0)
     dirty = true
 }, { passive: true })
 addEventListener('resize', () => { if (inScene) resize() })
-$('#skip').onclick = endIntro
+
 $('#start').onclick = $('#openLid').onclick = () => go(1)
-$('#replay').onclick = () => startIntro(false)
+$('#replay').onclick = () => startIntro()
 $('#again').onclick = () => go(0)
 $('#prev').onclick = () => go(current - 1)
 $('#next').onclick = () => go(current + 1)
@@ -253,14 +286,26 @@ function frame(now) {
     const time = now * .001
     if (intro && !intro.waiting) {
         // Keep the ignition visible even on an initial slow WebGL shader compile.
-        if (intro.last) intro.elapsed += Math.min(.09, (now - intro.last) * .001)
+        if (intro.last) intro.elapsed += clamp((now - intro.last) / 90) * .09
         intro.last = now
+        if (intro.phase === 'first' && intro.elapsed >= restAt) retryReady()
+        if (intro.phase === 'holding' && intro.elapsed >= holdEnd) {
+            intro.phase = 'lit'
+            intro.owner = null
+        }
     }
     if (intro && intro.elapsed >= introEnd) endIntro()
     const sec = intro ? intro.elapsed : introEnd
     const ignition = intro ? ignitionAt(sec) : null
-    if (intro?.waiting) Object.assign(ignition,{waiting:true,place:placeValve})
-    else if (ignition) showIgnition(ignition)
+    if (ignition) {
+        const phase = intro.phase
+        ignition.label = {ready:'화면을 눌러 시작',first:'점화 중…',retry:'이번엔 꾹 눌러주세요',holding:'계속 눌러주세요',lit:'점화 성공!'}[phase]
+        if (phase === 'holding') ignition.percent = Math.min(99,Math.floor(100 * (sec - retryAt) / (holdEnd - retryAt)))
+        if (phase === 'lit') ignition.percent = 100
+        if (phase === 'retry') ignition.percent = 0
+        press.setAttribute('aria-label',ignition.label)
+        showIgnition(ignition)
+    }
     const zoom = 1 - span(sec, pullBack, introEnd)
     const level = Math.min(7, Math.floor(p + .54))
     if (level !== current) setLevel(level)
@@ -384,6 +429,7 @@ function selectWork(e) {
 $('#tiles').addEventListener('click', selectWork)
 plates.addEventListener('click', selectWork)
 document.addEventListener('keydown', e => {
+    if (intro) return
     if (e.altKey || e.metaKey || e.ctrlKey || light.open || e.target.closest('video')) return
     const dir = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
     if (dir && sheet.open && project) { e.preventDefault(); e.shiftKey ? moveProject(dir) : navigate(dir) }

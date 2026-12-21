@@ -340,10 +340,11 @@ function makeKitchen(canvas){
   for(const {eye,glint} of eyes){eye.scale.y=.09*blink;glint.visible=blink>.7}
   Object.assign(camera,{left:-cx*width,right:(1-cx)*width,top:cy*height,bottom:(cy-1)*height})
   camera.updateProjectionMatrix()
+  stove.rotation.y=-.325*(1-zoom)+.006*idle*Math.sin(time*.5)
   const aim=new T.Vector3(2.02*zoom*Math.sin(stove.rotation.y),focusY,2.02*zoom)
   camera.position.set(0,Math.sin(angle)*22,Math.cos(angle)*22).add(aim)
   camera.lookAt(aim)
-  stove.rotation.y=-.325*(1-zoom)+.006*idle*Math.sin(time*.5)
+
   drawSpark(ignition)
   knob.rotation.z=ignition?-1.812*ignition.valve+.06*ignition.kick:-1.812*power
   pilot.visible=power>.5;glow.material.opacity=power*.85;glow.visible=angle<1.2
@@ -400,11 +401,6 @@ function makeKitchen(canvas){
   const reveal=lift>0&&angle<pi/2-.00002&&out===0
   firstPaper.material=reveal?windowM:paperM
   renderer.render(scene,camera)
-  if(ignition?.waiting){
-   const center=knob.localToWorld(new T.Vector3(0,0,.19)).project(camera)
-   const edge=knob.localToWorld(new T.Vector3(.30,0,.19)).project(camera)
-   ignition.place((center.x+1)*w/2,(1-center.y)*h/2,Math.abs(edge.x-center.x)*w)
-  }
   if(reveal){
    // Project a point and the paper's local axes through the same orthographic camera.
    const project=(x,y)=>new T.Vector3(x,y,0).applyMatrix4(firstPaper.matrixWorld).project(camera)

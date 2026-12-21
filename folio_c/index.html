@@ -8,12 +8,12 @@
     <title>Mangdu Folio — Seonguk Park</title>
     <link rel="icon" href="mark.svg">
     <link rel="stylesheet" href="gallery.css?v=goods1">
-    <link rel="stylesheet" href="style.css?v=valve1">
+    <link rel="stylesheet" href="style.css?v=hold1">
     <script defer src="vendor/three.min.js"></script>
     <script defer src="works.js?v=char1221b"></script>
-    <script defer src="kitchen.js?v=valve1"></script>
+    <script defer src="kitchen.js?v=hold1"></script>
     <script defer src="app.js?v=bio1221d"></script>
-    <script defer src="journey.js?v=valve1"></script>
+    <script defer src="journey.js?v=hold1"></script>
 </head>
 
 <body class="opening">
@@ -52,14 +52,13 @@
                                 <path fill="currentColor"
                                     d="M11 1C12 8 2 10 3 18c.6 4 3.3 6.3 7.3 6.8C6 19 12 17 12 13.5c.8 3.8 6.9 6.3 1.7 11.3C22 24 24 14 19 9c.2 2-.4 3.4-1.6 4C18 7 15 3 11 1Z" />
                             </svg>
-                            <span id="heatText">Heating up...</span><span id="heatValue">0%</span>
+                            <span id="heatText">화면을 눌러 시작</span><span id="heatValue">0%</span>
                         </div>
                         <div class="heatTrack">
                             <div id="heatFill"></div>
                         </div>
                     </div>
-                    <button id="turnValve" hidden aria-label="밸브를 돌려 소리와 함께 인트로 시작"><span lang="en">Turn me on!<svg viewBox="0 0 90 68" aria-hidden="true"><path d="M7 6C-1 45 54 44 47 22C40 6 18 46 80 59M66 62L82 59L75 45"/></svg></span></button>
-                    <button id="skip">건너뛰기 <i data-i="right"></i></button>
+                    <button id="ignitePress" aria-label="화면을 눌러 점화 시작" aria-describedby="heatText"></button>
                 </div>
                 <div id="cover">
                     <div class="eyebrow">DESIGN PORTFOLIO &nbsp; 2026</div>
