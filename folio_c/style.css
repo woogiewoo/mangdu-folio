@@ -303,5 +303,8 @@ html:has(body.opening),body.opening{overflow:hidden;overscroll-behavior:none}
 }
 @media(aspect-ratio > 4/5) and (max-aspect-ratio:6/5){#holdHint{top:53%;left:74%;font-size:4.15vw}}
 @keyframes hintPoint{0%,100%{translate:0 0}50%{translate:var(--arrow-shift)}}
-@media(prefers-reduced-motion:reduce){#holdHint span,#holdHint svg{animation:none}}
+@keyframes hintGlow{0%,100%{opacity:.56}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){
+ #holdHint span,#holdHint svg{animation:hintGlow 1.8s ease-in-out infinite}
+}
 @media(max-aspect-ratio:4/5) and (max-height:650px){#holdHint{top:74.5%;font-size:5svh}}
