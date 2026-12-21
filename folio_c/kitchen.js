@@ -400,6 +400,11 @@ function makeKitchen(canvas){
   const reveal=lift>0&&angle<pi/2-.00002&&out===0
   firstPaper.material=reveal?windowM:paperM
   renderer.render(scene,camera)
+  if(ignition?.waiting){
+   const center=knob.localToWorld(new T.Vector3(0,0,.19)).project(camera)
+   const edge=knob.localToWorld(new T.Vector3(.30,0,.19)).project(camera)
+   ignition.place((center.x+1)*w/2,(1-center.y)*h/2,Math.abs(edge.x-center.x)*w)
+  }
   if(reveal){
    // Project a point and the paper's local axes through the same orthographic camera.
    const project=(x,y)=>new T.Vector3(x,y,0).applyMatrix4(firstPaper.matrixWorld).project(camera)

@@ -69,7 +69,7 @@ footer button{pointer-events:auto;min-height:40px}
 #pager button,.mobileNav button{width:42px;height:42px;background:#fffbf2;border-radius:50%;box-shadow:0 1px 6px #85410a20;border:1px solid #b3622c2b}
 #pager button:hover,.mobileNav button:hover{color:white;background:var(--orange)}
 #intro{position:absolute;inset:0;pointer-events:none;z-index:3}
-#ignition,#skip,#sparkToggle{position:absolute;background:#fffaef;box-shadow:inset 0 1px 0 #fff,0 3px 0 #c77f4430,0 6px 20px #5924031c}
+#ignition,#skip{position:absolute;background:#fffaef;box-shadow:inset 0 1px 0 #fff,0 3px 0 #c77f4430,0 6px 20px #5924031c}
 #ignition{bottom:max(5svh,env(safe-area-inset-bottom));left:50%;translate:-50% 0;width:min(360px,83vw);padding:14px 20px 17px;border-radius:24px;font:700 clamp(18px,2.7svh,23px)/1.1 Fredoka,sans-serif}
 .heatLabel{display:flex;align-items:center;gap:7px;margin-bottom:10px}
 .heatLabel svg{color:var(--orange);width:1em;height:1.12em;transform-origin:50% 90%}
@@ -78,7 +78,7 @@ footer button{pointer-events:auto;min-height:40px}
 #heatFill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#ffaf37,#ff5624);box-shadow:inset 0 -2px 0 #b0361236,inset 0 2px 1px #ffffff47}
 #ignition.lit .heatLabel svg{color:#1689fa}
 #ignition.lit #heatFill{background:linear-gradient(90deg,#62dcff,#1689fa)}
-#sparkToggle,#skip{pointer-events:auto;right:var(--pad);top:max(4svh,env(safe-area-inset-top));font:650 14px Pre;padding:13px 17px;border-radius:30px}
+#skip{pointer-events:auto;right:var(--pad);top:max(4svh,env(safe-area-inset-top));font:650 14px Pre;padding:13px 17px;border-radius:30px}
 #skip:hover{color:var(--orange);transform:translateX(2px)}
 @media(max-height:540px){
  #ignition{bottom:3svh;padding:8px 16px 10px;font-size:16px;border-radius:18px;width:min(280px,80vw)}
@@ -283,5 +283,19 @@ dialog[open]{animation:pop .38s var(--curve)}
 .profile .introCopy span{display:block;text-wrap:balance}
 
 
-#sparkToggle{left:var(--pad);right:auto;min-height:44px}
-#sparkToggle[aria-pressed=true]{color:#a73813;background:#ffe1c9}
+
+
+
+#turnValve{position:absolute;translate:-50% -50%;aspect-ratio:1;border-radius:50%;pointer-events:auto;cursor:pointer}
+#turnValve span{position:absolute;bottom:116%;right:70%;white-space:nowrap;font:700 clamp(34px,6.8vmin,76px)/1 Caveat,cursive;letter-spacing:-.035em;color:#ff672f;rotate:-9deg;text-shadow:0 1px 2px #fff9ee}
+#turnValve svg{position:absolute;width:1.45em;height:auto;right:10%;top:100%;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#turnValve:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(max-aspect-ratio:6/5){#turnValve span{right:50%;transform:translateX(50%);bottom:136%;font-size:clamp(30px,min(11vw,6.8vh),62px)}#turnValve svg{right:42%}}
+@media(min-aspect-ratio:6/5){
+ #turnValve span{bottom:57%;right:137%;font-size:clamp(26px,min(6.6vmin,5.25vw),76px);color:#a6300c;text-shadow:none}
+ #turnValve svg{top:89%;right:-28%;width:1.55em;rotate:-10deg}
+}
+@media(max-aspect-ratio:6/5){
+ #turnValve span{color:#fff6e6;text-shadow:0 2px 4px #43210d,0 0 2px #43210d}
+ #turnValve svg{color:#ed521c}
+}

@@ -99,22 +99,23 @@ function strikeSound() {
     src.connect(audio.destination)
     src.start()
 }
-const sparkToggle = $('#sparkToggle')
-function syncSparkToggle() {
-    const on = sound.getAttribute('aria-pressed') === 'true'
-    sparkToggle.setAttribute('aria-pressed', String(on))
-    sparkToggle.textContent = on ? '소리 끄기' : '소리 켜기'
+const turnValve = $('#turnValve')
+function placeValve(x,y,size) {
+    Object.assign(turnValve.style,{left:x+'px',top:y+'px',width:Math.max(52,size)+'px'})
+    turnValve.hidden = false
 }
-sparkToggle.onclick = () => {
-    const on = sound.getAttribute('aria-pressed') !== 'true'
-    if (on) {
+turnValve.onclick = () => {
+    if (!intro?.waiting) return
+    intro.waiting = false
+    turnValve.hidden = true
+    gauge.hidden = false
+    dirty = true
+    try {
         if (!audio) audio = new AudioContext({latencyHint:'interactive'})
         if (audio.state !== 'running') audio.resume().catch(() => {})
-        if (intro?.clicks) startIntro()
-    }
-    sound.setAttribute('aria-pressed', String(on))
-    sound.title = on ? '효과음 끄기' : '효과음 켜기'
-    syncSparkToggle()
+        sound.setAttribute('aria-pressed','true')
+        sound.title = '효과음 끄기'
+    } catch { /* Continue silently when Web Audio is unavailable. */ }
 }
 function showIgnition(state) {
     const { clicks, kick, burst, label, percent } = state
@@ -133,15 +134,16 @@ function showIgnition(state) {
 }
 function endIntro() {
     intro = null
+    turnValve.hidden = true
     document.body.classList.remove('opening')
     dirty = true
 }
-function startIntro() {
-    syncSparkToggle()
+function startIntro(waiting = true) {
     if (!inScene) return
     window.scrollTo(0, 0); progress = smoothed = 0; autoScroll = null
     if (!draw) { endIntro(); canvas.animate([{ transform: 'scale(1.16)', opacity: .2 }, { transform: 'scale(.98)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1550, easing: 'ease-out' }); return }
-    intro = { last: 0, elapsed: 0, clicks: 0 }; document.body.classList.add('opening'); dirty = true
+    gauge.hidden = waiting
+    intro = { waiting, last: 0, elapsed: 0, clicks: 0 }; document.body.classList.add('opening'); dirty = true
 }
 function go(n, instant = false) {
     endIntro()
@@ -162,7 +164,7 @@ addEventListener('scroll', () => {
 addEventListener('resize', () => { if (inScene) resize() })
 $('#skip').onclick = endIntro
 $('#start').onclick = $('#openLid').onclick = () => go(1)
-$('#replay').onclick = startIntro
+$('#replay').onclick = () => startIntro(false)
 $('#again').onclick = () => go(0)
 $('#prev').onclick = () => go(current - 1)
 $('#next').onclick = () => go(current + 1)
@@ -231,6 +233,7 @@ function frame(now) {
         dirty = true
     }
     const raw = Math.max(0, Math.min(7, scrollY / step))
+    if (!dirty && intro?.waiting) return
     if (!dirty && !intro) {
         if (!draw || now - prevTime < 30) return
     }
@@ -248,7 +251,7 @@ function frame(now) {
     const w = stage.clientWidth, h = stage.clientHeight, mobile = w / h < .95
     if (!w || !h) return
     const time = now * .001
-    if (intro) {
+    if (intro && !intro.waiting) {
         // Keep the ignition visible even on an initial slow WebGL shader compile.
         if (intro.last) intro.elapsed += Math.min(.09, (now - intro.last) * .001)
         intro.last = now
@@ -256,7 +259,8 @@ function frame(now) {
     if (intro && intro.elapsed >= introEnd) endIntro()
     const sec = intro ? intro.elapsed : introEnd
     const ignition = intro ? ignitionAt(sec) : null
-    if (ignition) showIgnition(ignition)
+    if (intro?.waiting) Object.assign(ignition,{waiting:true,place:placeValve})
+    else if (ignition) showIgnition(ignition)
     const zoom = 1 - span(sec, pullBack, introEnd)
     const level = Math.min(7, Math.floor(p + .54))
     if (level !== current) setLevel(level)
