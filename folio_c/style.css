@@ -278,3 +278,7 @@ dialog[open]{animation:pop .38s var(--curve)}
  .profile .bio p,.work .copy p{font-size:16px;line-height:1.65;white-space:pre-line;overflow-wrap:anywhere}
  .profile .bio p{margin:15px 0}.profile .cv{font-size:14px}
 }
+
+.profile .bio .introCopy{word-break:keep-all;text-wrap:balance;white-space:normal}
+.profile .introCopy span{display:block;text-wrap:balance}
+

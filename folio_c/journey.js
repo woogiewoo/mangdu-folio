@@ -1,14 +1,14 @@
 // Each interval includes a stationary reading zone after its transition.
 history.scrollRestoration = 'manual'
 const shelves = [
- ['Selected','mapo','alley','stitch'],
- ['Design','sun','knotted','malle'],
- ['Graphic','sleep','book','farm'],
- ['Content','naddic','roumo','cafe','doro'],
- ['Web','oimu','lush','flic']
-].map(([name,...ids])=>({name,items:ids.map(id=>works.find(w=>w.id===id))}))
-const trayWorks = shelves.flatMap(s=>s.items)
-const levels = ['처음','About',...shelves.map(s=>s.name),'Contact']
+    ['Selected', 'mapo', 'alley', 'stitch'],
+    ['Design', 'sun', 'knotted', 'malle'],
+    ['Graphic', 'sleep', 'book', 'farm'],
+    ['Content', 'naddic', 'roumo', 'cafe', 'doro'],
+    ['Web', 'oimu', 'lush', 'flic']
+].map(([name, ...ids]) => ({ name, items: ids.map(id => works.find(w => w.id === id)) }))
+const trayWorks = shelves.flatMap(s => s.items)
+const levels = ['처음', 'About', ...shelves.map(s => s.name), 'Contact']
 const plates = $('#plates'), dots = $('#levels'), stage = $('#stage'), canvas = $('#kitchen')
 const clamp = v => Math.min(1, Math.max(0, v))
 const ease = v => (v = clamp(v), v * v * (3 - 2 * v))
@@ -22,7 +22,7 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
     section.className = 'plate'; section.setAttribute('aria-label', name)
     const items = shelves[index - 1]?.items || []
     section.innerHTML = '<div class="layerName"><em>' + padNum(index + 1) + '</em>' + name + '</div>' +
-        (index === 0 ? '<div class="aboutMe"><img src="dumpling.svg" alt=""><h2>눈길이 머무는 순간</h2><p>추운 겨울, 골목을 걷다 보면<br>하얀 김이 피어오르는 만둣가게 앞에서<br>저도 모르게 발걸음을 멈춥니다.<br>저 찜기 안에는 어떤 만두가 들어 있을까요?</p><button class="smallBtn">프로필 보기 ' + icon('up') + '</button></div>' :
+        (index === 0 ? '<div class="aboutMe"><img src="dumpling.svg" alt=""><h2>눈길이 머무는 순간</h2><p>추운 겨울, 골목을 걷다<br>하얀 김이 피어오르는 만두가게를 지나갈 때면<br>저도 모르게 발걸음을 멈추곤 합니다<br>저 찜기 안에는 어떤 맛있는 만두가 들어 있을까?</p><button class="smallBtn">프로필 보기 ' + icon('up') + '</button></div>' :
             '<div class="trayCards">' + items.map((w, j) => {
                 const img = w.items[0]
                 return '<a class="bun" href="#project/' + w.id + '/tray"><span class="thumb ' + img.key + '">' + pic(img.key, w.title) + (img.video ? '<i>' + icon('play') + '</i>' : '') + '</span><b>' + w.title + icon('up') + '</b><span class="boil" aria-hidden="true"><span></span><span></span><span></span><span></span></span></a>'
@@ -310,7 +310,7 @@ function route() {
         cancelMove()
         if (inScene) {
             resize()
-            if (w) go(2 + shelves.findIndex(s=>s.items.includes(w)), true)
+            if (w) go(2 + shelves.findIndex(s => s.items.includes(w)), true)
             else if (!previousPage && view !== 'about') startIntro()
             else if (view === 'about') go(1, true)
             else { endIntro(); smoothed = storedHome; window.scrollTo(0, Math.round(storedHome * step)) }
