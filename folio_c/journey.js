@@ -74,12 +74,47 @@ function ignitionAt(t) {
     const label = t >= catchAt ? 'All fired up!' : t >= releaseAt && t < strikes[3] ? 'One more try...' : 'Heating up...'
     return { valve, power, clicks, age, kick, burst, label, percent: Math.round(value) }
 }
+// A piezo snap, a short contact bounce and the click of the valve.
+let sparkBuffer
 function strikeSound() {
-    if (!audio || sound.getAttribute('aria-pressed') !== 'true') return
-    const osc = audio.createOscillator(), gain = audio.createGain(), t = audio.currentTime
-    osc.type = 'triangle'; osc.frequency.setValueAtTime(3200, t); osc.frequency.exponentialRampToValueAtTime(280, t + .032)
-    gain.gain.setValueAtTime(.19, t); gain.gain.exponentialRampToValueAtTime(.0001, t + .046)
-    osc.connect(gain).connect(audio.destination); osc.start(); osc.stop(t + .05)
+    if (audio?.state !== 'running' || sound.getAttribute('aria-pressed') !== 'true') return
+    if (!sparkBuffer) {
+        const rate = audio.sampleRate
+        sparkBuffer = audio.createBuffer(1, Math.ceil(rate * .064), rate)
+        const samples = sparkBuffer.getChannelData(0)
+        let prior = 0
+        for (let i = 0; i < samples.length; i++) {
+            const t = i / rate, noise = Math.random() * 2 - 1
+            const edge = (noise - prior) * .5
+            prior = noise
+            const snap = Math.exp(-t * 520) + (t > .004 ? .42 * Math.exp(-650 * (t - .004)) : 0)
+            const metal = Math.sin(2 * Math.PI * 2830 * t) * Math.exp(-t * 240)
+            const valve = Math.sin(2 * Math.PI * 640 * t) * Math.exp(-t * 108)
+            samples[i] = .39 * edge * snap + .12 * metal + .10 * valve
+        }
+    }
+    const src = audio.createBufferSource()
+    src.buffer = sparkBuffer
+    src.playbackRate.value = .97 + Math.random() * .06
+    src.connect(audio.destination)
+    src.start()
+}
+const sparkToggle = $('#sparkToggle')
+function syncSparkToggle() {
+    const on = sound.getAttribute('aria-pressed') === 'true'
+    sparkToggle.setAttribute('aria-pressed', String(on))
+    sparkToggle.textContent = on ? '소리 끄기' : '소리 켜기'
+}
+sparkToggle.onclick = () => {
+    const on = sound.getAttribute('aria-pressed') !== 'true'
+    if (on) {
+        if (!audio) audio = new AudioContext({latencyHint:'interactive'})
+        if (audio.state !== 'running') audio.resume().catch(() => {})
+        if (intro?.clicks) startIntro()
+    }
+    sound.setAttribute('aria-pressed', String(on))
+    sound.title = on ? '효과음 끄기' : '효과음 켜기'
+    syncSparkToggle()
 }
 function showIgnition(state) {
     const { clicks, kick, burst, label, percent } = state
@@ -102,6 +137,7 @@ function endIntro() {
     dirty = true
 }
 function startIntro() {
+    syncSparkToggle()
     if (!inScene) return
     window.scrollTo(0, 0); progress = smoothed = 0; autoScroll = null
     if (!draw) { endIntro(); canvas.animate([{ transform: 'scale(1.16)', opacity: .2 }, { transform: 'scale(.98)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1550, easing: 'ease-out' }); return }
