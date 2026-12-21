@@ -100,9 +100,13 @@ function strikeSound() {
     src.start()
 }
 const holdHint = $('#holdHint')
+holdHint.addEventListener('animationend', e => {
+    if (e.animationName === 'hintBounce' && holdHint.dataset.motion === 'bounce') delete holdHint.dataset.motion
+})
 const press = $('#ignitePress')
 const firstStart = .48, firstEnd = strikes[2] + .13, holdEnd = catchAt + .11
 function beginPress(key) {
+    if (intro?.waiting || intro?.phase === 'draining') holdHint.dataset.motion = 'down'
     if (intro?.phase === 'draining') {
         intro.phase = intro.resumePhase
         intro.owner = key
@@ -138,6 +142,7 @@ function retryReady() {
 }
 function releasePress(key) {
     if (!intro || intro.owner !== key || !['holding','first'].includes(intro.phase)) return
+    holdHint.dataset.motion = 'bounce'
     Object.assign(intro,{phase:'draining',resumePhase:intro.phase,from:intro.elapsed,
         owner:null,drainTime:0,last:performance.now()})
     dirty = true
@@ -178,6 +183,7 @@ function showIgnition(state) {
 }
 function endIntro() {
     intro = null
+    delete holdHint.dataset.motion
     holdHint.hidden = true
     press.hidden = true
     document.body.classList.remove('opening')
@@ -328,7 +334,10 @@ function frame(now) {
     const ignition = intro ? ignitionAt(sec) : null
     if (ignition) {
         const phase = intro.phase
-        holdHint.hidden = phase !== 'ready' && phase !== 'retry'
+        holdHint.hidden = phase === 'lit' && sec > holdEnd + .54
+        const held = phase === 'first' || phase === 'holding'
+        if (held) holdHint.dataset.motion = 'down'
+        else if (holdHint.dataset.motion === 'down') holdHint.dataset.motion = 'bounce'
         ignition.label = {ready:'Ready?',first:'Hold on!',miss:'Oops!',retry:'Hold again!',holding:'Keep holding!',draining:'Press & hold',lit:'All fired up!'}[phase]
         const active = phase === 'draining' ? intro.resumePhase : phase
         if (active === 'first') ignition.percent = Math.min(66, Math.floor(67 * (sec-firstStart)/(firstEnd-firstStart)))
@@ -337,7 +346,7 @@ function frame(now) {
         if (phase === 'draining') Object.assign(ignition,{age:99,kick:0,burst:0,power:0})
         if (phase === 'lit') ignition.percent = 100
         if (phase === 'retry') ignition.percent = 0
-        press.setAttribute('aria-label',holdHint.hidden ? ignition.label : 'Press & hold!')
+        press.setAttribute('aria-label',intro.waiting ? 'Press & hold!' : ignition.label)
         showIgnition(ignition)
     }
     const zoom = 1 - span(sec, pullBack, introEnd)

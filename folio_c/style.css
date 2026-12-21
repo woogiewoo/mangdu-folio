@@ -297,12 +297,26 @@ html:has(body.opening),body.opening{overflow:hidden;overscroll-behavior:none}
 #holdHint span{display:block;transform-origin:50% 85%;animation:hintPress 2.7s ease-in-out infinite}
 #holdHint svg{--arrow-shift:-.18em .045em;animation:hintPoint 2.7s ease-in-out infinite;position:absolute;width:1.45em;height:1em;left:-.64em;top:.8em;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
 #holdHint span::after{content:"";position:absolute;bottom:-.07em;right:1%;width:45%;height:.105em;border-radius:60% 35% 55% 40%;background:currentColor;transform-origin:left;animation:hintLine 2.7s ease-in-out infinite}
+#holdHint{--down:translateY(.075em) scale(.82,.76);--pop:translateY(-.075em) scale(1.09,1.16);--dip:scale(.96,.92);--settle:scale(1.02,1.04)}
 @keyframes hintPress{
- 0%,8%,100%{transform:none}
- 15%,47%{transform:translateY(.06em) scale(.98,.9)}
- 54%{transform:translateY(-.04em) scale(1.02,1.06)}
- 62%{transform:none}
+ 0%,8%,74%,100%{transform:none}
+ 16%,46%{transform:var(--down)}
+ 52%{transform:var(--pop)}
+ 58%{transform:var(--dip)}
+ 64%{transform:var(--settle)}
 }
+@keyframes hintBounce{
+ 0%{transform:var(--down)}
+ 26%{transform:var(--pop)}
+ 51%{transform:var(--dip)}
+ 73%{transform:var(--settle)}
+ 100%{transform:none}
+}
+@keyframes hintDown{from{transform:none}to{transform:var(--down)}}
+#holdHint[data-motion="down"] span{animation:hintDown .14s ease-out both}
+#holdHint[data-motion="bounce"] span{animation:hintBounce .52s ease-in-out both}
+#holdHint[data-motion] svg{animation:none;translate:var(--arrow-shift)}
+#holdHint[data-motion] span::after{animation:none;transform:rotate(-4deg) scaleX(1)}
 @keyframes hintLine{
  0%,12%,96%,100%{transform:rotate(-4deg) scaleX(0)}
  46%,82%{transform:rotate(-4deg) scaleX(1)}
@@ -319,7 +333,9 @@ html:has(body.opening),body.opening{overflow:hidden;overscroll-behavior:none}
 }
 #holdHint span{position:relative}
 @media(prefers-reduced-motion:reduce){
- #holdHint span,#holdHint svg{animation:none}
+ #holdHint{--down:scale(.92);--pop:scale(1.045);--dip:scale(.99);--settle:scale(1.005);--arrow-shift:0 0}
+ #holdHint svg{animation:none;--arrow-shift:0 0}
+ #holdHint span{animation-duration:3s}
  #holdHint span::after{animation-name:hintLine;animation-duration:3s}
 }
 @media(max-aspect-ratio:4/5) and (max-height:650px){#holdHint{top:74.5%;font-size:5svh}}
