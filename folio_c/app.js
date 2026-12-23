@@ -112,17 +112,21 @@ let sizeWatcher
 function openWork(w) {
     sizeWatcher?.disconnect()
     project = w; slide = 0
-    if (w.id === 'alley') {
+    if (w.id === 'alley' || w.id === 'cafe') {
         sheet.onwheel = null
         sheet.className = 'caseview'
-        sheet.innerHTML = '<span hidden id="dialog-title">귀인동 먹거리촌</span>' +
-            '<button class="case-return">← 찜기로 돌아가기</button>' +
-            '<iframe id="caseview" title="귀인동 먹거리촌 상세페이지" sandbox="allow-scripts" src="web/alley/index.html"></iframe>'
+        const cafe = w.id === 'cafe'
+        const backButton = cafe ? '' : '<button class="case-return">← 찜기로 돌아가기</button>'
+        const permissions = cafe ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'
+        sheet.innerHTML = '<span hidden id="dialog-title">' + w.title + '</span>' + backButton +
+            '<iframe id="caseview" title="' + w.title + ' 상세페이지" sandbox="' + permissions +
+            '" allow="autoplay; fullscreen" src="web/' + w.id + '/index.html"></iframe>'
         if (!sheet.open) sheet.showModal()
         sheet.scrollTop = 0
         const back = $('.case-return', sheet)
-        back.onclick = returnToSelected
-        back.focus({ preventScroll: true })
+        if (back) back.onclick = returnToSelected
+        const focusTarget = back || $('#caseview', sheet)
+        focusTarget.focus({ preventScroll: true })
         return
     }
     const g = groups[w.cat], live = webWorks.has(w.id)
@@ -262,6 +266,7 @@ function renderSlide(n) {
     if (wasWeb) updateSlide(i)
 }
 window.addEventListener('message', e => {
+    if (e.data === 'cafe-selected' && project?.id === 'cafe' && e.source && e.source === $('#caseview')?.contentWindow) returnToSelected()
     if (e.data === 'exit-preview' && e.source && e.source === $('.webWindow iframe, #caseview')?.contentWindow) dismiss()
 })
 function navigate(dir) {

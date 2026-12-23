@@ -1,10 +1,10 @@
 // Each interval includes a stationary reading zone after its transition.
 history.scrollRestoration = 'manual'
 const shelves = [
-    ['Selected', 'alley', 'mapo', 'stitch'],
+    ['Selected', 'alley', 'cafe', 'mapo', 'stitch'],
     ['Design', 'sun', 'knotted', 'malle'],
     ['Graphic', 'sleep', 'book', 'farm'],
-    ['Content', 'naddic', 'roumo', 'cafe', 'doro'],
+    ['Content', 'naddic', 'roumo', 'doro'],
     ['Web', 'oimu', 'lush', 'flic']
 ].map(([name, ...ids]) => ({ name, items: ids.map(id => works.find(w => w.id === id)) }))
 const featuredWork = shelves[0].items[0]
@@ -38,7 +38,7 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
             $('.mobileNav span', section).textContent = (j + 1) + ' / ' + items.length
             if (dir) tick(540)
         }
-        if (index === 1) section.showFeatured = () => { j = 0; setCard(0) }
+        if (index === 1) section.showSelected = id => { j = Math.max(0, items.findIndex(item => item.id === id)); setCard(0) }
         setCard(0)
         $$('.mobileNav button', section).forEach((b, i) => b.onclick = () => setCard(i ? 1 : -1))
         swipe($('.trayCards', section), dir => { if (phone.matches) setCard(dir) })
@@ -440,7 +440,7 @@ function frame(now) {
     })
 }
 function returnToSelected() {
-    history.replaceState(null, '', '#selected')
+    history.replaceState(null, '', project?.id === 'cafe' ? '#selected/cafe' : '#selected')
     route()
 }
 function route() {
@@ -472,9 +472,9 @@ function route() {
     if (homeMode) { filter = ''; pool = trayWorks }
     document.title = (w ? w.title : homeMode ? 'Mangdu Folio' : $('#collection').textContent) + ' — Seonguk Park'
     if (view === 'selected') {
-        plateViews[1].showFeatured()
+        plateViews[1].showSelected(key)
         go(2, true)
-        requestAnimationFrame(() => $('.bun.featured').focus({preventScroll: true}))
+        requestAnimationFrame(() => $('.bun.selected', plateViews[1]).focus({preventScroll: true}))
     }
     if (w) openWork(w)
     dirty = true

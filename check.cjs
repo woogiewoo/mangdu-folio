@@ -35,6 +35,12 @@ for (const w of works) {
   }
 }
 
+// The newer folio_c layout has its own shelves and full-screen case studies.
+const shelves = vm.runInNewContext(read('folio_c/works.js') + '\n' + read('folio_c/journey.js').split('const levels =')[0] + '\n;shelves', {history: {}})
+const ids = [...shelves].flatMap(s => s.items.map(w => w.id))
+assert.equal(new Set(ids).size, ids.length)
+assert.deepEqual(ids.slice(0, 2), ['alley', 'cafe'])
+for (const file of ['web/alley/index.html', 'web/cafe/index.html', 'media/cafe.mp4']) check('folio_c/' + file)
 const demos = ['farm', 'flic', 'lush', 'oimu']
 for (const id of demos) {
   assert.ok(works.some(w => w.id === id), '웹 미리보기 작품 확인 ' + id)
