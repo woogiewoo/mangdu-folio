@@ -80,7 +80,7 @@ function showGrid(key) {
     $$('#filters a').forEach(a => a.setAttribute('aria-current', a.hash === '#grid' + (filter ? '/' + filter : '') ? 'page' : 'false'))
     $('#tiles').innerHTML = pool.map((w, i) => {
         const grp = groups[w.cat], img = w.items[0], label = img.video ? '<span class="video-tag">' + icon('play') + 'Video</span>' : ''
-        return '<a href="#project/' + w.id + (filter ? '/' + filter : '') + '" class="tile" style="--delay:' + Math.min(i * 40, 280) + 'ms;--pastel:' + grp.color + '"><span class="thumb ' + img.key + '">' + pic(img.key) + label + '</span><span class="details"><b>' + w.title + '</b>' + icon('up') + '</span><span class="meta"><b>' + grp.name + '</b>' + w.source + '</span></a>'
+        return '<a href="#project/' + w.id + (filter ? '/' + filter : '') + '" class="tile' + (w === featuredWork ? ' featured' : '') + '" style="--delay:' + Math.min(i * 40, 280) + 'ms;--pastel:' + grp.color + '"><span class="thumb ' + img.key + '">' + pic(img.key) + label + '</span><span class="details"><b>' + w.title + '</b>' + icon('up') + '</span><span class="meta"><b>' + grp.name + '</b>' + w.source + '</span></a>'
     }).join('')
 
 }
@@ -112,6 +112,19 @@ let sizeWatcher
 function openWork(w) {
     sizeWatcher?.disconnect()
     project = w; slide = 0
+    if (w.id === 'alley') {
+        sheet.onwheel = null
+        sheet.className = 'caseview'
+        sheet.innerHTML = '<span hidden id="dialog-title">귀인동 먹거리촌</span>' +
+            '<button class="case-return">← 찜기로 돌아가기</button>' +
+            '<iframe id="caseview" title="귀인동 먹거리촌 상세페이지" sandbox="allow-scripts" src="web/alley/index.html"></iframe>'
+        if (!sheet.open) sheet.showModal()
+        sheet.scrollTop = 0
+        const back = $('.case-return', sheet)
+        back.onclick = returnToSelected
+        back.focus({ preventScroll: true })
+        return
+    }
     const g = groups[w.cat], live = webWorks.has(w.id)
     const thumbs = w.items.map((item, i) => '<button class="mini" aria-label="' + item.caption + '" data-index="' + i + '">' + pic(item.key) + (item.video ? icon('play') : '') + '</button>').join('')
     const pages = w.items.map(({ key, video, caption }, i) => {
@@ -249,10 +262,10 @@ function renderSlide(n) {
     if (wasWeb) updateSlide(i)
 }
 window.addEventListener('message', e => {
-    if (e.data === 'exit-preview' && e.source && e.source === $('.webWindow iframe')?.contentWindow) dismiss()
+    if (e.data === 'exit-preview' && e.source && e.source === $('.webWindow iframe, #caseview')?.contentWindow) dismiss()
 })
 function navigate(dir) {
-    if (project && project.items.length > 1) { renderSlide($('.reel').hidden ? 0 : slide + dir); tick(540) }
+    if (project && $('.reel', sheet) && project.items.length > 1) { renderSlide($('.reel').hidden ? 0 : slide + dir); tick(540) }
 }
 function zoom() {
     const item = project.items[slide]

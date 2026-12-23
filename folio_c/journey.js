@@ -1,12 +1,13 @@
 // Each interval includes a stationary reading zone after its transition.
 history.scrollRestoration = 'manual'
 const shelves = [
-    ['Selected', 'mapo', 'alley', 'stitch'],
+    ['Selected', 'alley', 'mapo', 'stitch'],
     ['Design', 'sun', 'knotted', 'malle'],
     ['Graphic', 'sleep', 'book', 'farm'],
     ['Content', 'naddic', 'roumo', 'cafe', 'doro'],
     ['Web', 'oimu', 'lush', 'flic']
 ].map(([name, ...ids]) => ({ name, items: ids.map(id => works.find(w => w.id === id)) }))
+const featuredWork = shelves[0].items[0]
 const trayWorks = shelves.flatMap(s => s.items)
 const levels = ['처음', 'About', ...shelves.map(s => s.name), 'Contact']
 const plates = $('#plates'), dots = $('#levels'), stage = $('#stage'), canvas = $('#kitchen')
@@ -25,7 +26,7 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
         (index === 0 ? '<div class="aboutMe"><img src="dumpling.svg" alt=""><h2>눈길이 머무는 순간</h2><p>추운 겨울, 골목을 걷다<br>하얀 김이 피어오르는 만두가게를 지나갈 때면<br>저도 모르게 발걸음을 멈추곤 합니다<br>저 찜기 안에는 어떤 맛있는 만두가 들어 있을까?</p><button class="smallBtn">프로필 보기 ' + icon('up') + '</button></div>' :
             '<div class="trayCards">' + items.map((w, j) => {
                 const img = w.items[0]
-                return '<a class="bun" href="#project/' + w.id + '/tray"><span class="thumb ' + img.key + '">' + pic(img.key, w.title) + (img.video ? '<i>' + icon('play') + '</i>' : '') + '</span><b>' + w.title + icon('up') + '</b><span class="boil" aria-hidden="true"><span></span><span></span><span></span><span></span></span></a>'
+                return '<a class="bun' + (w === featuredWork ? ' featured' : '') + '" href="#project/' + w.id + '/tray"><span class="thumb ' + img.key + '">' + pic(img.key, w.title) + (img.video ? '<i>' + icon('play') + '</i>' : '') + '</span><b>' + w.title + icon('up') + '</b><span class="boil" aria-hidden="true"><span></span><span></span><span></span><span></span></span></a>'
             }).join('') + '</div><div class="mobileNav"><button aria-label="이전 카드">' + icon('left') + '</button><span>1 / ' + items.length + '</span><button aria-label="다음 카드">' + icon('right') + '</button></div>')
     plates.append(section)
     if (!index) $('button', section).onclick = () => { cancelMove(); info(true) }
@@ -37,6 +38,7 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
             $('.mobileNav span', section).textContent = (j + 1) + ' / ' + items.length
             if (dir) tick(540)
         }
+        if (index === 1) section.showFeatured = () => { j = 0; setCard(0) }
         setCard(0)
         $$('.mobileNav button', section).forEach((b, i) => b.onclick = () => setCard(i ? 1 : -1))
         swipe($('.trayCards', section), dir => { if (phone.matches) setCard(dir) })
@@ -437,6 +439,10 @@ function frame(now) {
         if (showing > 0 && leaving < 1) el.style.transform = 'translate(' + (-w * .09 * leaving * leaving) + 'px,' + (-1.17 * h * leaving + (1 - showing) * 14) + 'px) rotate(' + (-12 * leaving) + 'deg) scale(' + (1 + .18 * leaving) + ')'
     })
 }
+function returnToSelected() {
+    history.replaceState(null, '', '#selected')
+    route()
+}
 function route() {
     const [view, key, context] = location.hash.slice(1).split('/')
     const w = view === 'project' && works.find(x => x.id === key)
@@ -465,6 +471,11 @@ function route() {
     previousPage = page
     if (homeMode) { filter = ''; pool = trayWorks }
     document.title = (w ? w.title : homeMode ? 'Mangdu Folio' : $('#collection').textContent) + ' — Seonguk Park'
+    if (view === 'selected') {
+        plateViews[1].showFeatured()
+        go(2, true)
+        requestAnimationFrame(() => $('.bun.featured').focus({preventScroll: true}))
+    }
     if (w) openWork(w)
     dirty = true
 }
