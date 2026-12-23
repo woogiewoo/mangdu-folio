@@ -120,7 +120,7 @@ function openWork(w) {
         const permissions = cafe ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'
         sheet.innerHTML = '<span hidden id="dialog-title">' + w.title + '</span>' + backButton +
             '<iframe id="caseview" title="' + w.title + ' 상세페이지" sandbox="' + permissions +
-            '" allow="autoplay; fullscreen" src="web/' + w.id + '/index.html"></iframe>'
+            '" allow="autoplay; fullscreen" src="web/' + w.id + '/index.html' + (cafe ? '?v=brand4' : '') + '"></iframe>'
         if (!sheet.open) sheet.showModal()
         sheet.scrollTop = 0
         const back = $('.case-return', sheet)
