@@ -26,7 +26,6 @@ nav,.step,.switch,.action,.circle,.contact,#filters,.meta,.media-controls,.thumb
 .art img,.thumb img,.mini img{height:100%;width:100%;display:block;object-fit:cover;pointer-events:none;transition:scale .65s var(--curve)}
 .knotted{background:#fdd7e3}
 .knotted img{position:absolute;top:0;height:auto;transform:translateY(-4.93%) scale(1.32);transform-origin:50% 0}
-.book img{transform:scale(1.28)}
 .step{gap:9px;justify-self:end}
 .circle{justify-content:center;background:#ffffff96;border:1px solid var(--line);border-radius:50%;width:46px;height:46px;font-size:18px;flex-shrink:0}
 .circle:hover,.action:hover,.circle:focus-visible{background:var(--ink);color:white}
@@ -51,12 +50,9 @@ nav,.step,.switch,.action,.circle,.contact,#filters,.meta,.media-controls,.thumb
 .thumb:not(.knotted) img{height:100%;width:100%}
 .thumb.knotted img{transform:translateY(-3.65%)}
 .thumb.sun img{transform:scale(1.09)}
-.thumb.book img{transform:none}
 .thumb.malle1 img{transform:scale(1.17)}
-.thumb.stitch7 img{object-position:center 66%}
 .thumb.desk img{object-position:center 50%}
 .thumb.farm0 img{object-position:left}
-.thumb.lush0 img{object-position:right}
 .thumb.nad img{object-position:50% 34%}
 .thumb.sleep img{object-position:50% 32%}
 .thumb.alley img,.thumb.cafe img{object-fit:contain;background:#f4efe6}
@@ -219,8 +215,6 @@ a.selected{font-size:15px;font-weight:740;color:#9d3616;border-bottom:1px solid;
 
 .thumb.mapo img{object-position:50% 75%}
 @media(min-width:721px){
-.trayCards:has(.bun:nth-child(4)) .bun{width:36%;left:12%;top:0}
-.trayCards:has(.bun:nth-child(4)) .bun:nth-child(even){left:52%}
-.trayCards:has(.bun:nth-child(4)) .bun:nth-child(n+3){top:48%}
-.trayCards:has(.bun:nth-child(4)) .bun b{font-size:2.19cqw}
+.trayCards:has(.bun:nth-child(2):last-child) .bun{top:24%;left:7%;width:41%}
+.trayCards:has(.bun:nth-child(2):last-child) .bun:nth-child(2){left:52%}
 }

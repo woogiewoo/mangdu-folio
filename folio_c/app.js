@@ -70,16 +70,19 @@ let filter = '', pool = [], project, slide = 0, previousPage = '', origin
 const filters = $('#filters')
 const archiveGroups = [4, 0, 3, 2, 1].map(id => groups[id])
 filters.innerHTML = '<a href="#grid">All</a>' + archiveGroups.map(g => '<a style="--pastel:' + g.color + '" href="#grid/' + g.key + '">' + icon(g.icon) + g.name + '</a>').join('')
+function inGroup(work, group) {
+    return work.cat === group.id || (group.key === 'branding' && work.id === 'cafe')
+}
 function showGrid(key) {
     const g = groups.find(x => x.key === key)
-    pool = g ? works.filter(w => w.cat === g.id) : trayWorks
+    pool = g ? trayWorks.filter(w => inGroup(w, g)) : trayWorks
     filter = g ? g.key : ''
     $('#collection').textContent = g ? g.name : 'All Works'
     $('#total').textContent = String(pool.length).padStart(2, '0')
     $('#total').style.background = g ? g.color : '#ffda68'
     $$('#filters a').forEach(a => a.setAttribute('aria-current', a.hash === '#grid' + (filter ? '/' + filter : '') ? 'page' : 'false'))
     $('#tiles').innerHTML = pool.map((w, i) => {
-        const grp = groups[w.cat], img = w.items[0], label = img.video ? '<span class="video-tag">' + icon('play') + 'Video</span>' : ''
+        const grp = g || groups[w.cat], img = w.items[0], label = img.video ? '<span class="video-tag">' + icon('play') + 'Video</span>' : ''
         return '<a href="#project/' + w.id + (filter ? '/' + filter : '') + '" class="tile' + (w === featuredWork ? ' featured' : '') + '" style="--delay:' + Math.min(i * 40, 280) + 'ms;--pastel:' + grp.color + '"><span class="thumb ' + img.key + '">' + pic(img.key) + label + '</span><span class="details"><b>' + w.title + '</b>' + icon('up') + '</span><span class="meta"><b>' + grp.name + '</b>' + w.source + '</span></a>'
     }).join('')
 
@@ -107,7 +110,7 @@ function moveProject(dir) {
     history.replaceState(history.state, '', '#project/' + next.id + (inScene ? '/tray' : filter ? '/' + filter : ''))
     tick(610); route()
 }
-const webWorks = new Set(['flic', 'lush', 'oimu'])
+const webWorks = new Set(['flic', 'oimu'])
 let sizeWatcher
 function openWork(w) {
     sizeWatcher?.disconnect()
@@ -267,7 +270,7 @@ function renderSlide(n) {
 }
 window.addEventListener('message', e => {
     if (e.data === 'farm-tray' && project?.id === 'farm' && e.source && e.source === $('#caseview')?.contentWindow) {
-        history.replaceState(null, '', '#tray/farm')
+        history.replaceState(null, '', '#selected/farm')
         route()
     }
     if (e.data === 'cafe-selected' && project?.id === 'cafe' && e.source && e.source === $('#caseview')?.contentWindow) returnToSelected()

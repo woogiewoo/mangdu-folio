@@ -5,7 +5,7 @@ header{position:sticky;top:0;background:#fffbf2f7;z-index:5;border-bottom:1px so
 header>div,.spread,footer>div{width:min(90%,1270px);margin:auto}
 header>div,.logo,nav{display:flex;align-items:center;justify-content:space-between}header>div{height:72px}
 .logo{font:800 27px Baloo;letter-spacing:-.04em;gap:8px}.logo img{width:52px}nav{gap:28px;font-weight:680;font-size:15px}
-section{scroll-margin-top:72px;--accent:#a4391c}#mapo{background:#f1f5f2;--accent:#285968}#alley{background:#fcf4e9}#stitch{background:#ecf0f6;--accent:#32557f}#art{background:#303b32;color:#fff9eb;--accent:#ffbf93}#store{background:#fff1f4;--accent:#a22e56}#malle{background:#f7f4ee;--accent:#a63120}
+section{scroll-margin-top:72px;--accent:#a4391c}#mapo{background:#f1f5f2;--accent:#285968}#alley{background:#fcf4e9}#art{background:#303b32;color:#fff9eb;--accent:#ffbf93}#store{background:#fff1f4;--accent:#a22e56}#malle{background:#f7f4ee;--accent:#a63120}
 .spread{display:grid;grid-template-columns:39fr 55fr;gap:34px 6%;align-items:center;padding:76px 0}
 .label{font-weight:780;letter-spacing:.13em;font-size:13px;color:var(--accent);margin-bottom:22px}
 h1,h2{font-weight:830;font-size:clamp(37px,4.1vw,63px);line-height:1.13;letter-spacing:-.061em}h1{font-size:clamp(45px,5.15vw,78px)}em{color:var(--accent);font-style:normal}h3{font-size:1.21em;letter-spacing:-.043em;line-height:1.35;margin-top:1.35em}

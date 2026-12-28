@@ -1,11 +1,11 @@
 // Each interval includes a stationary reading zone after its transition.
 history.scrollRestoration = 'manual'
 const shelves = [
-    ['Selected', 'alley', 'cafe', 'mapo', 'stitch'],
+    ['Selected', 'alley', 'farm', 'cafe'],
     ['Design', 'sun', 'knotted', 'malle'],
-    ['Graphic', 'sleep', 'book', 'farm'],
+    ['Graphic', 'mapo', 'sleep'],
     ['Content', 'naddic', 'roumo', 'doro'],
-    ['Web', 'oimu', 'lush', 'flic']
+    ['Web', 'oimu', 'flic']
 ].map(([name, ...ids]) => ({ name, items: ids.map(id => works.find(w => w.id === id)) }))
 const featuredWork = shelves[0].items[0]
 const trayWorks = shelves.flatMap(s => s.items)
@@ -446,8 +446,12 @@ function returnToSelected() {
 function route() {
     const [view, key, context] = location.hash.slice(1).split('/')
     const w = view === 'project' && works.find(x => x.id === key)
+    if (view === 'project' && !w) {
+        history.replaceState(null, '', '#grid')
+        return route()
+    }
     const homeMode = w ? context === 'tray' : view !== 'grid'
-    const category = w ? (groups[w.cat].key === context ? context : '') : key || ''
+    const category = w ? (groups.some(g => g.key === context && inGroup(w, g)) ? context : '') : key || ''
     const page = homeMode ? 'home' : 'grid' + category
     if (light.open) light.close()
     if (sheet.open && !w) hideSheet()
@@ -471,14 +475,7 @@ function route() {
     previousPage = page
     if (homeMode) { filter = ''; pool = trayWorks }
     document.title = (w ? w.title : homeMode ? 'Mangdu Folio' : $('#collection').textContent) + ' — Seonguk Park'
-    if (view === 'tray' && key === 'farm') {
-        const level = shelves.findIndex(s => s.items.some(item => item.id === key))
-        const plate = plateViews[level + 1]
-        plate.showSelected(key)
-        go(level + 2, true)
-        requestAnimationFrame(() => $('.bun.selected', plate).focus({preventScroll: true}))
-    }
-    if (view === 'selected') {
+    if (view === 'selected' || (view === 'tray' && key === 'farm')) {
         plateViews[1].showSelected(key)
         go(2, true)
         requestAnimationFrame(() => $('.bun.selected', plateViews[1]).focus({preventScroll: true}))
