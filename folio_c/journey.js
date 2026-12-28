@@ -38,7 +38,7 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
             $('.mobileNav span', section).textContent = (j + 1) + ' / ' + items.length
             if (dir) tick(540)
         }
-        if (index === 1) section.showSelected = id => { j = Math.max(0, items.findIndex(item => item.id === id)); setCard(0) }
+        section.showSelected = id => { j = Math.max(0, items.findIndex(item => item.id === id)); setCard(0) }
         setCard(0)
         $$('.mobileNav button', section).forEach((b, i) => b.onclick = () => setCard(i ? 1 : -1))
         swipe($('.trayCards', section), dir => { if (phone.matches) setCard(dir) })
@@ -471,6 +471,13 @@ function route() {
     previousPage = page
     if (homeMode) { filter = ''; pool = trayWorks }
     document.title = (w ? w.title : homeMode ? 'Mangdu Folio' : $('#collection').textContent) + ' — Seonguk Park'
+    if (view === 'tray' && key === 'farm') {
+        const level = shelves.findIndex(s => s.items.some(item => item.id === key))
+        const plate = plateViews[level + 1]
+        plate.showSelected(key)
+        go(level + 2, true)
+        requestAnimationFrame(() => $('.bun.selected', plate).focus({preventScroll: true}))
+    }
     if (view === 'selected') {
         plateViews[1].showSelected(key)
         go(2, true)

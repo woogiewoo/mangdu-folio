@@ -107,20 +107,20 @@ function moveProject(dir) {
     history.replaceState(history.state, '', '#project/' + next.id + (inScene ? '/tray' : filter ? '/' + filter : ''))
     tick(610); route()
 }
-const webWorks = new Set(['farm', 'flic', 'lush', 'oimu'])
+const webWorks = new Set(['flic', 'lush', 'oimu'])
 let sizeWatcher
 function openWork(w) {
     sizeWatcher?.disconnect()
     project = w; slide = 0
-    if (w.id === 'alley' || w.id === 'cafe') {
+    if (['alley', 'cafe', 'farm'].includes(w.id)) {
         sheet.onwheel = null
         sheet.className = 'caseview'
-        const cafe = w.id === 'cafe'
-        const backButton = cafe ? '' : '<button class="case-return">← 찜기로 돌아가기</button>'
-        const permissions = cafe ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'
+        const ownHeader = w.id !== 'alley'
+        const backButton = ownHeader ? '' : '<button class="case-return">← 찜기로 돌아가기</button>'
+        const permissions = ownHeader ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'
         sheet.innerHTML = '<span hidden id="dialog-title">' + w.title + '</span>' + backButton +
             '<iframe id="caseview" title="' + w.title + ' 상세페이지" sandbox="' + permissions +
-            '" allow="autoplay; fullscreen" src="web/' + w.id + '/index.html' + (cafe ? '?v=brand4' : '') + '"></iframe>'
+            '" allow="autoplay; fullscreen" src="web/' + w.id + '/index.html' + (w.id === 'farm' ? '?v=farm3' : w.id === 'cafe' ? '?v=brand4' : '') + '"></iframe>'
         if (!sheet.open) sheet.showModal()
         sheet.scrollTop = 0
         const back = $('.case-return', sheet)
@@ -266,6 +266,10 @@ function renderSlide(n) {
     if (wasWeb) updateSlide(i)
 }
 window.addEventListener('message', e => {
+    if (e.data === 'farm-tray' && project?.id === 'farm' && e.source && e.source === $('#caseview')?.contentWindow) {
+        history.replaceState(null, '', '#tray/farm')
+        route()
+    }
     if (e.data === 'cafe-selected' && project?.id === 'cafe' && e.source && e.source === $('#caseview')?.contentWindow) returnToSelected()
     if (e.data === 'exit-preview' && e.source && e.source === $('.webWindow iframe, #caseview')?.contentWindow) dismiss()
 })

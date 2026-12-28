@@ -1,5 +1,7 @@
 # 다음 작업
 
+- [x] folio_c 철갑상어농장 전체 화면 상세와 Graphic 층 복귀 연결
+
 - [x] CAFF GHIBLI의 스토리보드 실사 컷과 모션을 결합한 4차 시안을 적용했다.
 
 - [x] folio_c의 Selected 두 번째 카드에 CAFF GHIBLI를 배치하고 전체 화면 상세와 카드 복귀를 연결했다.
