@@ -1,12 +1,7 @@
 // Each interval includes a stationary reading zone after its transition.
 history.scrollRestoration = 'manual'
-const shelves = [
-    ['Selected', 'alley', 'farm', 'cafe'],
-    ['Design', 'sun', 'knotted', 'malle'],
-    ['Graphic', 'mapo', 'sleep'],
-    ['Content', 'naddic', 'roumo', 'doro'],
-    ['Web', 'oimu', 'flic']
-].map(([name, ...ids]) => ({ name, items: ids.map(id => works.find(w => w.id === id)) }))
+// Use one category and one order for both the steamer and the Works filters.
+const shelves = groups.map(g => ({ name: g.name, items: works.filter(w => w.cat === g.id) }))
 const featuredWork = shelves[0].items[0]
 const trayWorks = shelves.flatMap(s => s.items)
 const levels = ['처음', 'About', ...shelves.map(s => s.name), 'Contact']
@@ -439,12 +434,27 @@ function frame(now) {
         if (showing > 0 && leaving < 1) el.style.transform = 'translate(' + (-w * .09 * leaving * leaving) + 'px,' + (-1.17 * h * leaving + (1 - showing) * 14) + 'px) rotate(' + (-12 * leaving) + 'deg) scale(' + (1 + .18 * leaving) + ')'
     })
 }
-function returnToSelected() {
-    history.replaceState(null, '', project?.id === 'cafe' ? '#selected/cafe' : '#selected')
+function returnToTray() {
+    if (inScene && history.state?.portfolio) return dismiss()
+    history.replaceState(null, '', '#tray/' + project.id)
     route()
 }
+function restoreTray(id) {
+    const index = shelves.findIndex(s => s.items.some(w => w.id === id))
+    if (index < 0) return
+    const plate = plateViews[index + 1]
+    plate.showSelected(id)
+    go(index + 2, true)
+    requestAnimationFrame(() => {
+        if (!sheet.open && inScene) $('.bun.selected', plate).focus({preventScroll: true})
+    })
+}
 function route() {
-    const [view, key, context] = location.hash.slice(1).split('/')
+    const [view, rawKey, rawContext] = location.hash.slice(1).split('/')
+    // Preserve links shared before the categories changed.
+    const alias = k => k === 'branding' ? 'bx' : k === 'content' ? 'graphic' : k
+    const key = view === 'grid' ? alias(rawKey) : rawKey
+    const context = alias(rawContext)
     const w = view === 'project' && works.find(x => x.id === key)
     if (view === 'project' && !w) {
         history.replaceState(null, '', '#grid')
@@ -463,8 +473,8 @@ function route() {
         cancelMove()
         if (inScene) {
             resize()
-            if (w) go(2 + shelves.findIndex(s => s.items.includes(w)), true)
-            else if (!previousPage && view !== 'about') startIntro()
+            if (w) restoreTray(w.id)
+            else if (!previousPage && !['about','tray','selected'].includes(view)) startIntro()
             else if (view === 'about') go(1, true)
             else { endIntro(); smoothed = storedHome; window.scrollTo(0, Math.round(storedHome * step)) }
         } else {
@@ -475,10 +485,9 @@ function route() {
     previousPage = page
     if (homeMode) { filter = ''; pool = trayWorks }
     document.title = (w ? w.title : homeMode ? 'Mangdu Folio' : $('#collection').textContent) + ' — Seonguk Park'
-    if (view === 'selected' || (view === 'tray' && key === 'farm')) {
-        plateViews[1].showSelected(key)
-        go(2, true)
-        requestAnimationFrame(() => $('.bun.selected', plateViews[1]).focus({preventScroll: true}))
+    if (view === 'tray' || view === 'selected') restoreTray(key || featuredWork.id)
+    if (view === 'grid' && history.state?.gridY != null) {
+        window.scrollTo(0, history.state.gridY)
     }
     if (w) openWork(w)
     dirty = true
@@ -494,7 +503,11 @@ function selectWork(e) {
     stopPop = setTimeout(() => {
         stopPop = 0
         if (before === location.href && !sheet.open && !a.closest('[inert]')) {
-            history.pushState({ portfolio: true }, '', a.hash); route()
+            // Wheel and swipe navigation can leave an older shelf in the URL.
+            if (inScene) history.replaceState(null, '', '#tray/' + a.hash.split('/')[1])
+            else history.replaceState({ gridY: scrollY }, '', before)
+            history.pushState({ portfolio: true }, '', a.hash)
+            route()
         }
         setTimeout(() => a.classList.remove('squeeze'), 260)
     }, 175)

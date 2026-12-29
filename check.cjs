@@ -39,7 +39,11 @@ for (const w of works) {
 const shelves = vm.runInNewContext(read('folio_c/works.js') + '\n' + read('folio_c/journey.js').split('const levels =')[0] + '\n;shelves', {history: {}})
 const ids = [...shelves].flatMap(s => s.items.map(w => w.id))
 assert.equal(new Set(ids).size, ids.length)
-assert.deepEqual(ids.slice(0, 3), ['alley', 'farm', 'cafe'])
+assert.deepEqual(Array.from(shelves, s => s.name), ['BX', 'Motion', 'Graphic', 'Illustration', 'Web'])
+assert.deepEqual(Array.from(shelves, s => Array.from(s.items, w => w.id)), [
+  ['alley', 'farm', 'cafe'], ['sun', 'doro', 'roumo'], ['malle', 'knotted', 'naddic'],
+  ['mapo', 'sleep'], ['oimu', 'flic']
+])
 assert.equal(ids.length, 13)
 const catalog = vm.runInNewContext(read('folio_c/works.js') + '\n;works')
 assert.deepEqual(Array.from(catalog, w => w.id), ids)

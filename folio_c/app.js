@@ -68,10 +68,10 @@ function swipe(el, move) {
 }
 let filter = '', pool = [], project, slide = 0, previousPage = '', origin
 const filters = $('#filters')
-const archiveGroups = [4, 0, 3, 2, 1].map(id => groups[id])
+const archiveGroups = groups
 filters.innerHTML = '<a href="#grid">All</a>' + archiveGroups.map(g => '<a style="--pastel:' + g.color + '" href="#grid/' + g.key + '">' + icon(g.icon) + g.name + '</a>').join('')
 function inGroup(work, group) {
-    return work.cat === group.id || (group.key === 'branding' && work.id === 'cafe')
+    return work.cat === group.id
 }
 function showGrid(key) {
     const g = groups.find(x => x.key === key)
@@ -103,7 +103,7 @@ function dismiss() {
     if (sheet.classList.contains('wide')) { expandWeb(false); return }
     if (!project) { hideSheet(); return }
     if (history.state?.portfolio) history.back()
-    else { history.replaceState(null, '', inScene ? '#home' : '#grid' + (filter ? '/' + filter : '')); route() }
+    else { history.replaceState(null, '', inScene ? '#tray/' + project.id : '#grid' + (filter ? '/' + filter : '')); route() }
 }
 function moveProject(dir) {
     const next = pool[(pool.indexOf(project) + dir + pool.length) % pool.length]
@@ -127,7 +127,7 @@ function openWork(w) {
         if (!sheet.open) sheet.showModal()
         sheet.scrollTop = 0
         const back = $('.case-return', sheet)
-        if (back) back.onclick = returnToSelected
+        if (back) back.onclick = returnToTray
         const focusTarget = back || $('#caseview', sheet)
         focusTarget.focus({ preventScroll: true })
         return
@@ -269,11 +269,9 @@ function renderSlide(n) {
     if (wasWeb) updateSlide(i)
 }
 window.addEventListener('message', e => {
-    if (e.data === 'farm-tray' && project?.id === 'farm' && e.source && e.source === $('#caseview')?.contentWindow) {
-        history.replaceState(null, '', '#selected/farm')
-        route()
-    }
-    if (e.data === 'cafe-selected' && project?.id === 'cafe' && e.source && e.source === $('#caseview')?.contentWindow) returnToSelected()
+    const trayRequest = (e.data === 'farm-tray' && project?.id === 'farm') ||
+        (e.data === 'cafe-selected' && project?.id === 'cafe')
+    if (trayRequest && e.source && e.source === $('#caseview')?.contentWindow) returnToTray()
     if (e.data === 'exit-preview' && e.source && e.source === $('.webWindow iframe, #caseview')?.contentWindow) dismiss()
 })
 function navigate(dir) {

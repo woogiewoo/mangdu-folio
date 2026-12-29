@@ -1,5 +1,10 @@
 # 변경 기록
 
+## folio_c 카테고리와 상세 닫기
+
+- 13개 작품을 BX, Motion, Graphic, Illustration, Web으로 나누고 찜기와 Works에서 같은 분류를 사용한다.
+- 작품을 열기 직전에 찜기 카드 또는 목록 위치를 기록한다. 닫기와 브라우저 뒤로 가기에서 해당 위치를 복원한다.
+
 ## folio_c 대표작 재편
 
 - Selected와 전체 목록을 귀인동, 철갑상어농장, CAFF-GHIBLI 순으로 맞췄다. 철갑상어농장의 복귀 위치는 Selected 두 번째다.
