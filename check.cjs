@@ -35,8 +35,8 @@ for (const w of works) {
   }
 }
 
-// The newer folio_c layout has its own shelves and full-screen case studies.
-const shelves = vm.runInNewContext(read('folio_c/works.js') + '\n' + read('folio_c/journey.js').split('const levels =')[0] + '\n;shelves', {history: {}})
+// The newer folio_b layout has its own shelves and full-screen case studies.
+const shelves = vm.runInNewContext(read('folio_b/works.js') + '\n' + read('folio_b/journey.js').split('const levels =')[0] + '\n;shelves', {history: {}})
 const ids = [...shelves].flatMap(s => s.items.map(w => w.id))
 assert.equal(new Set(ids).size, ids.length)
 assert.deepEqual(Array.from(shelves, s => s.name), ['BX', 'Motion', 'Graphic', 'Illustration', 'Web'])
@@ -45,19 +45,19 @@ assert.deepEqual(Array.from(shelves, s => Array.from(s.items, w => w.id)), [
   ['mapo', 'sleep'], ['oimu', 'flic']
 ])
 assert.equal(ids.length, 13)
-const catalog = vm.runInNewContext(read('folio_c/works.js') + '\n;works')
+const catalog = vm.runInNewContext(read('folio_b/works.js') + '\n;works')
 assert.deepEqual(Array.from(catalog, w => w.id), ids)
 for (const id of ['stitch', 'book', 'lush']) {
   assert.ok(!ids.includes(id))
-  assert.ok(!read('folio_c/goods.html').includes('#project/' + id))
+  assert.ok(!read('folio_b/goods.html').includes('#project/' + id))
 }
-for (const file of files) new vm.Script(read('folio_c/' + file), { filename: file })
+for (const file of files) new vm.Script(read('folio_b/' + file), { filename: file })
 for (const w of catalog) for (const item of w.items) {
-  check('folio_c/media/' + item.key + '.webp')
-  if (item.video) check('folio_c/media/' + item.key + '.mp4')
+  check('folio_b/media/' + item.key + '.webp')
+  if (item.video) check('folio_b/media/' + item.key + '.mp4')
 }
-console.log('folio_c 검사 통과 · 작품 %d개', ids.length)
-for (const file of ['web/farm/index.html', 'web/alley/index.html', 'web/cafe/index.html', 'media/cafe.mp4']) check('folio_c/' + file)
+console.log('folio_b 검사 통과 · 작품 %d개', ids.length)
+for (const file of ['web/farm/index.html', 'web/alley/index.html', 'web/cafe/index.html', 'media/cafe.mp4']) check('folio_b/' + file)
 const demos = ['farm', 'flic', 'lush', 'oimu']
 for (const id of demos) {
   assert.ok(works.some(w => w.id === id), '웹 미리보기 작품 확인 ' + id)

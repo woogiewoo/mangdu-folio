@@ -1,5 +1,7 @@
 # 변경 기록
 
+- BX 포트폴리오를 folio_b로 이전하고 folio_c의 기존 링크를 연결했다.
+
 ## folio_c 카테고리와 상세 닫기
 
 - 13개 작품을 BX, Motion, Graphic, Illustration, Web으로 나누고 찜기와 Works에서 같은 분류를 사용한다.

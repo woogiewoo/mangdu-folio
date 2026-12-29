@@ -1,6 +1,6 @@
 # Mangdu Folio 디자인과 동작
 
-## folio_c 확인 기준
+## folio_b 확인 기준
 
 - BX, Motion, Graphic, Illustration, Web 순으로 3·3·3·2·2개를 노출한다.
 - BX를 나와 다른 층으로 이동한 다음 작품을 열어 닫는다. 모바일 카드 순서와 Works 필터, 스크롤 위치도 확인한다.
