@@ -371,3 +371,13 @@ body.opening,body.opening #stage,body.opening #stage *{-webkit-user-select:none;
     .bun.featured {outline-width:.6cqw}
     .bun.featured .thumb::after {font-size:4cqw}
 }
+
+/* BX and Web shelves. Mobile uses the existing single-card carousel. */
+@media (min-width:721px){
+ .trayCards:has(> :nth-child(4)) .bun{width:37%;left:12%;top:2%;rotate:-3deg}
+ .trayCards:has(> :nth-child(4)) .bun:nth-child(even){left:51%;rotate:3deg}
+ .trayCards:has(> :nth-child(4)) .bun:nth-child(n+3){top:50%;rotate:3deg}
+ .trayCards:has(> :nth-child(4)) .bun:nth-child(4){rotate:-3deg}
+ .trayCards:has(> :nth-child(4)) .bun:is(:hover,:focus-visible){rotate:0deg}
+ .trayCards .bun:only-child{width:56%;left:22%;top:15%}
+}

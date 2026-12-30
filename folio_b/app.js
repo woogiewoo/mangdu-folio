@@ -110,12 +110,18 @@ function moveProject(dir) {
     history.replaceState(history.state, '', '#project/' + next.id + (inScene ? '/tray' : filter ? '/' + filter : ''))
     tick(610); route()
 }
-const webWorks = new Set(['flic', 'oimu'])
+const webWorks = new Set(['oimu'])
 let sizeWatcher
 function openWork(w) {
     sizeWatcher?.disconnect()
+    // A sandboxed file: iframe cannot load sibling images in Chromium.
+    if (w.id === 'flic' && location.protocol === 'file:') {
+        const from = inScene ? 'tray' : filter || 'all'
+        location.replace('web/flic/case.html#' + from)
+        return
+    }
     project = w; slide = 0
-    if (['alley', 'cafe', 'farm'].includes(w.id)) {
+    if (['alley', 'cafe', 'farm', 'flic'].includes(w.id)) {
         sheet.onwheel = null
         sheet.className = 'caseview'
         const ownHeader = w.id !== 'alley'
@@ -123,7 +129,7 @@ function openWork(w) {
         const permissions = ownHeader ? 'allow-scripts allow-popups allow-popups-to-escape-sandbox' : 'allow-scripts'
         sheet.innerHTML = '<span hidden id="dialog-title">' + w.title + '</span>' + backButton +
             '<iframe id="caseview" title="' + w.title + ' 상세페이지" sandbox="' + permissions +
-            '" allow="autoplay; fullscreen" src="web/' + w.id + '/index.html' + (w.id === 'farm' ? '?v=farm3' : w.id === 'cafe' ? '?v=brand4' : '') + '"></iframe>'
+            '" allow="autoplay; fullscreen" src="web/' + w.id + (w.id === 'flic' ? '/case.html?v=bx1' : '/index.html') + (w.id === 'farm' ? '?v=farm3' : w.id === 'cafe' ? '?v=brand4' : '') + '"></iframe>'
         if (!sheet.open) sheet.showModal()
         sheet.scrollTop = 0
         const back = $('.case-return', sheet)
@@ -216,9 +222,7 @@ function openWork(w) {
         const box = $('.webWindow'), frame = $('iframe', box)
         sizeWatcher = new ResizeObserver(() => {
             if (!box.clientWidth) return
-            const horizontal = w.id === 'flic'
-            const minW = horizontal ? 1360 : box.clientWidth < 520 && w.id === 'farm' ? 390 : 1280
-            const scale = Math.min(1, box.clientWidth / minW, horizontal ? box.clientHeight / 790 : 1)
+            const scale = Math.min(1, box.clientWidth / 1280)
             frame.style.width = box.clientWidth / scale + 'px'
             frame.style.height = box.clientHeight / scale + 'px'
             frame.style.transform = 'scale(' + scale + ')'
@@ -247,7 +251,7 @@ function showWeb(show) {
     $('#webMode').setAttribute('aria-pressed', String(show))
     $('#stillMode').setAttribute('aria-pressed', String(!show))
     if (show) {
-        $('#caption').textContent = project.id === 'flic' ? '휠 또는 스와이프로 가로 탐색' : '웹페이지 안에서 스크롤해 보세요'
+        $('#caption').textContent = '웹페이지 안에서 스크롤해 보세요'
         $$('.mini').forEach(btn => btn.setAttribute('aria-pressed', 'false'))
     } else updateSlide(slide)
 }
@@ -269,7 +273,8 @@ function renderSlide(n) {
     if (wasWeb) updateSlide(i)
 }
 window.addEventListener('message', e => {
-    const trayRequest = (e.data === 'farm-tray' && project?.id === 'farm') ||
+    const trayRequest = (e.data === 'flic-tray' && project?.id === 'flic') ||
+        (e.data === 'farm-tray' && project?.id === 'farm') ||
         (e.data === 'cafe-selected' && project?.id === 'cafe')
     if (trayRequest && e.source && e.source === $('#caseview')?.contentWindow) returnToTray()
     if (e.data === 'exit-preview' && e.source && e.source === $('.webWindow iframe, #caseview')?.contentWindow) dismiss()

@@ -30,9 +30,10 @@ const plateViews = levels.slice(1, 7).map((name, index) => {
         const setCard = dir => {
             j = (j + dir + items.length) % items.length
             $$('.bun', section).forEach((el, i) => el.classList.toggle('selected', i === j))
-            $('.mobileNav span', section).textContent = (j + 1) + ' / ' + items.length
-            if (dir) tick(540)
+            if (items.length > 1) $('.mobileNav span', section).textContent = (j + 1) + ' / ' + items.length
+            if (dir && items.length > 1) tick(540)
         }
+        if (items.length === 1) $('.mobileNav', section).remove()
         section.showSelected = id => { j = Math.max(0, items.findIndex(item => item.id === id)); setCard(0) }
         setCard(0)
         $$('.mobileNav button', section).forEach((b, i) => b.onclick = () => setCard(i ? 1 : -1))
@@ -454,7 +455,7 @@ function route() {
     // Preserve links shared before the categories changed.
     const alias = k => k === 'branding' ? 'bx' : k === 'content' ? 'graphic' : k
     const key = view === 'grid' ? alias(rawKey) : rawKey
-    const context = alias(rawContext)
+    const context = key === 'flic' && rawContext === 'web' ? 'bx' : alias(rawContext)
     const w = view === 'project' && works.find(x => x.id === key)
     if (view === 'project' && !w) {
         history.replaceState(null, '', '#grid')

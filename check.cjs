@@ -41,8 +41,8 @@ const ids = [...shelves].flatMap(s => s.items.map(w => w.id))
 assert.equal(new Set(ids).size, ids.length)
 assert.deepEqual(Array.from(shelves, s => s.name), ['BX', 'Motion', 'Graphic', 'Illustration', 'Web'])
 assert.deepEqual(Array.from(shelves, s => Array.from(s.items, w => w.id)), [
-  ['alley', 'farm', 'cafe'], ['sun', 'doro', 'roumo'], ['malle', 'knotted', 'naddic'],
-  ['mapo', 'sleep'], ['oimu', 'flic']
+  ['alley', 'farm', 'flic', 'cafe'], ['sun', 'doro', 'roumo'], ['malle', 'knotted', 'naddic'],
+  ['mapo', 'sleep'], ['oimu']
 ])
 assert.equal(ids.length, 13)
 const catalog = vm.runInNewContext(read('folio_b/works.js') + '\n;works')
@@ -57,7 +57,7 @@ for (const w of catalog) for (const item of w.items) {
   if (item.video) check('folio_b/media/' + item.key + '.mp4')
 }
 console.log('folio_b 검사 통과 · 작품 %d개', ids.length)
-for (const file of ['web/farm/index.html', 'web/alley/index.html', 'web/cafe/index.html', 'media/cafe.mp4']) check('folio_b/' + file)
+for (const file of ['web/farm/index.html', 'web/alley/index.html', 'web/cafe/index.html', 'web/flic/case.html', 'web/flic/index.html', 'web/flic/feed.webp', 'web/flic/initial.webp', 'web/flic/wordmark.webp', 'media/cafe.mp4']) check('folio_b/' + file)
 const demos = ['farm', 'flic', 'lush', 'oimu']
 for (const id of demos) {
   assert.ok(works.some(w => w.id === id), '웹 미리보기 작품 확인 ' + id)

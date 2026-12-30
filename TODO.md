@@ -1,5 +1,7 @@
 # 다음 작업
 
+- [x] folio_b의 FLicxcell을 BX 세 번째로 옮기고 웹 상세에 연결했다.
+
 - [x] BX 포트폴리오를 folio_b로 이전하고 folio_c의 기존 링크를 연결했다.
 
 - [x] folio_c 다섯 분야 통일 및 작품을 연 층과 카드로 복귀
