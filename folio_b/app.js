@@ -110,7 +110,7 @@ function moveProject(dir) {
     history.replaceState(history.state, '', '#project/' + next.id + (inScene ? '/tray' : filter ? '/' + filter : ''))
     tick(610); route()
 }
-const webWorks = new Set(['oimu'])
+const webWorks = new Set(['oimu', 'code'])
 let sizeWatcher
 function openWork(w) {
     sizeWatcher?.disconnect()
@@ -154,7 +154,7 @@ function openWork(w) {
  <div class="story">
   <div class="gallery">
    <div class="viewer">
-    ${live ? '<div class="webWindow"><iframe sandbox="allow-scripts" title="' + w.title + ' 웹 미리보기" src="web/' + w.id + '/index.html"></iframe></div>' : ''}
+    ${live ? '<div class="webWindow"><iframe sandbox="allow-scripts' + (w.id === 'code' ? ' allow-popups allow-popups-to-escape-sandbox' : '') + '" title="' + w.title + ' 웹 미리보기" src="web/' + w.id + '/index.html"></iframe></div>' : ''}
     <div class="reel" tabindex="0" aria-label="작품 장면">${pages}</div>
    </div>
    <div class="media-controls"><span id="caption" aria-live="polite"></span>
@@ -163,6 +163,7 @@ function openWork(w) {
   </div>
   <div class="copy"><span class="source">${w.source}</span>
    <h2 id="dialog-title">${w.title}</h2><h3>${w.role}</h3><p class="ask">${w.question}</p><p>${w.desc.replace(/\n/g, '<br>')}</p>
+   ${w.id === 'code' ? '<a href="https://woogiewoo.github.io/jol_port_1113/" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin:6px 0 12px;font-weight:700;text-decoration:underline;text-underline-offset:4px">졸업전시 작가 페이지 열기 ↗</a>' : ''}
    ${w.items.length > 1 ? '<div class="thumbs">' + thumbs + '</div>' : ''}
   </div>
  </div>
@@ -222,7 +223,7 @@ function openWork(w) {
         const box = $('.webWindow'), frame = $('iframe', box)
         sizeWatcher = new ResizeObserver(() => {
             if (!box.clientWidth) return
-            const scale = Math.min(1, box.clientWidth / 1280)
+            const scale = w.id === 'code' ? 1 : Math.min(1, box.clientWidth / 1280)
             frame.style.width = box.clientWidth / scale + 'px'
             frame.style.height = box.clientHeight / scale + 'px'
             frame.style.transform = 'scale(' + scale + ')'
@@ -251,7 +252,7 @@ function showWeb(show) {
     $('#webMode').setAttribute('aria-pressed', String(show))
     $('#stillMode').setAttribute('aria-pressed', String(!show))
     if (show) {
-        $('#caption').textContent = '웹페이지 안에서 스크롤해 보세요'
+        $('#caption').textContent = project.id === 'code' ? '분야를 고르고 작가 카드를 눌러 보세요' : '웹페이지 안에서 스크롤해 보세요'
         $$('.mini').forEach(btn => btn.setAttribute('aria-pressed', 'false'))
     } else updateSlide(slide)
 }

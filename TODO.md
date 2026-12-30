@@ -1,5 +1,7 @@
 # 다음 작업
 
+- [x] folio_b Web에 졸업전시 작가 페이지 추가
+
 - [x] folio_b의 FLicxcell을 BX 세 번째로 옮기고 웹 상세에 연결했다.
 
 - [x] BX 포트폴리오를 folio_b로 이전하고 folio_c의 기존 링크를 연결했다.
