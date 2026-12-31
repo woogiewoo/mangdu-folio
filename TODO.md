@@ -1,5 +1,7 @@
 # 다음 작업
 
+- [x] folio_h 대표 작업과 Graphic의 디지털사진 상세 연결
+
 - [x] folio_b Web에 졸업전시 작가 페이지 추가
 
 - [x] folio_b의 FLicxcell을 BX 세 번째로 옮기고 웹 상세에 연결했다.
