@@ -196,7 +196,7 @@ function endIntro() {
 function startIntro() {
     if (!inScene) return
     window.scrollTo(0, 0); progress = smoothed = 0; autoScroll = null
-    if (!draw) { endIntro(); canvas.animate([{ transform: 'scale(1.16)', opacity: .2 }, { transform: 'scale(.98)', opacity: 1, offset: .8 }, { transform: 'scale(1)', opacity: 1 }], { duration: 1550, easing: 'ease-out' }); return }
+
     holdHint.querySelector('span').textContent = matchMedia('(pointer: coarse)').matches ? 'Tap to start!' : 'Press & hold!'
     press.hidden = false
     intro = { phase:"ready", waiting:true, last: 0, elapsed: 0, clicks: 0 }; document.body.classList.add('opening'); dirty = true
@@ -232,8 +232,8 @@ function setLevel(i) {
     $('#status').textContent = levels[i]
     $('#position').textContent = levels[i] + '  ·  ' + padNum(i) + ' / 06'
     $('#pager').hidden = i === 0 || i === 7
-    $('#replay').hidden = i !== 0 || !draw
-    $('#glNote').hidden = !!draw || i !== 0
+    $('#replay').hidden = i !== 0
+
     $('#openLid').hidden = i !== 0
     if (i > 0) tick(395 + 40 * i)
 }
@@ -400,7 +400,7 @@ function frame(now) {
     } else {
         canvas.dataset.mode = level === 0 ? 'hero' : level === 7 ? 'end' : 'tray'
         const hero = level === 0 || level === 7
-        const size = hero ? 8.6 * h / viewH : diameter
+        const size = hero ? 8.6 * h / viewH * (1 + zoom * (.18 + .03 * (ignition?.kick || 0))) : diameter
         canvas.style.backgroundSize = size + 'px ' + size + 'px'
         canvas.style.backgroundPosition = ((hero ? sceneX : .5) * w - size / 2) + 'px ' + ((hero ? sceneY : mobile ? .49 : .505) * h - size / 2) + 'px'
     }

@@ -29,7 +29,7 @@ nav>*{min-height:44px}
 .noGL [data-mode="hero"]{background-image:url(stove.webp)}
 .noGL [data-mode="end"]{background-image:url(final.webp)}
 .noGL [data-mode="tray"]{background-image:url(tray.webp)}
-.noGL #replay{display:none}
+
 #stage{inset:0;position:fixed;overflow:hidden;background:radial-gradient(ellipse at 63% 45%,#fffaf1 0,#fff4e1 55%,#ffefd9 100%);isolation:isolate}
 #stage:after{position:absolute;content:'';inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='t'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23t)' opacity='.32' d='M0 0h180v180H0z'/%3E%3C/svg%3E");mix-blend-mode:multiply;opacity:.18}
 canvas{display:block;position:absolute;width:100%;height:100%;inset:0}
@@ -198,7 +198,7 @@ dialog[open]{animation:pop .38s var(--curve)}
  #levels button{height:22px}
  .eyebrow{display:none}
 }
-#glNote{max-width:55%;text-align:right}
+
 
 /* Handwritten invitations use the same pen style as the lid. */
 #start{font:700 clamp(24px,min(2.15vw,3.6svh),37px)/1 Caveat;letter-spacing:-.02em;gap:.29em;padding:.45em .97em .51em .74em;white-space:nowrap}
